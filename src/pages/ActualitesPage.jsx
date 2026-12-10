@@ -10,7 +10,6 @@ import toast from "react-hot-toast";
 import { Calendar, ArrowRight, Newspaper, AlertCircle, RefreshCw } from "lucide-react";
 import { resolveImage, handleImageError } from "../utils/image";
 import { subscribeNewsChanged } from "../utils/newsEvents";
-const API_URL = import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5001";
 
 const ActualitesPage = () => {
   const { t, formatDate } = useI18n();
@@ -125,9 +124,7 @@ const ActualitesPage = () => {
               const content = item.contenu || item.content || "";
               const date = item.date || item.createdAt || item.publishedAt;
               const image = item.image || item.photo || null;
-              const imageSrc = image
-                ? (image.startsWith("http") ? resolveImage(image) : API_URL + image)
-                : null;
+              const imageSrc = resolveImage(image);
               const id = item._id || item.id;
 
               return (

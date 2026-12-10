@@ -21,7 +21,9 @@ const PresidentContacts = () => {
     try {
       const res = await contactAPI.getAll();
       setContacts(res.data.data || []);
-    } catch { toast.error(t('president.erreur_chargement_messages')); }
+    } catch (error) {
+      toast.error(error.response?.data?.message || t('president.erreur_chargement_messages'));
+    }
     finally { setLoading(false); }
   };
 
@@ -29,9 +31,11 @@ const PresidentContacts = () => {
     setProcessing(true);
     try {
       await contactAPI.markAsRead(id);
-      setContacts(contacts.map(c => c._id === id ? { ...c, lu: true } : c));
+      setContacts(current => current.map(c => c._id === id ? { ...c, lu: true } : c));
       toast.success(t('president.marque_lu'));
-    } catch { toast.error(t('common.erreur')); }
+    } catch (error) {
+      toast.error(error.response?.data?.message || t('president.erreur_marquer_lu'));
+    }
     finally { setProcessing(false); }
   };
 
@@ -40,10 +44,12 @@ const PresidentContacts = () => {
     setProcessing(true);
     try {
       await contactAPI.delete(id);
-      setContacts(contacts.filter(c => c._id !== id));
+      setContacts(current => current.filter(c => c._id !== id));
       if (selected === id) setSelected(null);
       toast.success(t('president.message_supprime'));
-    } catch { toast.error(t('common.erreur')); }
+    } catch (error) {
+      toast.error(error.response?.data?.message || t('president.erreur_supprimer_message'));
+    }
     finally { setProcessing(false); }
   };
 

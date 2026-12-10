@@ -14,6 +14,14 @@ import { Label } from "../components/ui/label";
 import { Skeleton } from "../components/ui/skeleton";
 import { Plus, Pencil, Trash2, ClipboardList, Video } from "lucide-react";
 
+const getMinimumDeadline = () => {
+  const minimum = new Date(Date.now() + 60_000);
+  minimum.setSeconds(0, 0);
+  return new Date(minimum.getTime() - minimum.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+};
+
 const MediaTasksPage = () => {
   const { user, isPresident } = useAuth();
   const { t, translateStatus, formatDate } = useI18n();
@@ -181,7 +189,7 @@ const MediaTasksPage = () => {
               </div>
               <div className="space-y-2">
                 <Label>{t("tasks.deadline")}</Label>
-                <Input type="datetime-local" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} required />
+                <Input type="datetime-local" min={!editingTask ? getMinimumDeadline() : undefined} value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} required />
               </div>
               {isPresident && (
                 <div className="space-y-2">

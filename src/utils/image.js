@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+const API_ORIGIN = API_URL.replace(/\/api(?:\/.*)?$/, "");
 
 // Aucune image par défaut : l'image d'une actualite est toujours dynamique
 // (import depuis le PC ou URL importee vers Cloudinary). Si elle n'existe pas,
@@ -11,7 +12,7 @@ export function resolveImage(src) {
     if (src.includes("res.cloudinary.com")) return src;
     return `${API_URL}/images/proxy?url=${encodeURIComponent(src)}`;
   }
-  return src;
+  return `${API_ORIGIN}/${src.replace(/^\/+/, "")}`;
 }
 
 // Si l'image ne charge pas (403, lien expire, suppression) on masque le bloc

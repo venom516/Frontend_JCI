@@ -14,6 +14,12 @@ import { Skeleton } from "../components/ui/skeleton";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
 import { Pencil, Trash2, Calendar, Users, CheckCircle, MapPin, Eye, XCircle, Flag } from "lucide-react";
 
+const toDateTimeLocal = (date) => {
+  const value = new Date(date);
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
+};
+
 // Le statut de l'entretien découle de son calendrier :
 //   planifié -> en cours (date de début atteinte) -> terminé (date de fin dépassée)
 // Les boutons proposals dépendent de la phase ; l'acceptation et le refus
@@ -150,8 +156,8 @@ const [confirmAction, setConfirmAction] = useState(null);
   const handleEdit = (item) => {
     setEditing(item);
     setForm({
-      date: new Date(item.date).toISOString().slice(0, 16),
-      dateFin: item.dateFin ? new Date(item.dateFin).toISOString().slice(0, 16) : "",
+      date: toDateTimeLocal(item.date),
+      dateFin: item.dateFin ? toDateTimeLocal(item.dateFin) : "",
       lieu: item.lieu || "",
       commentaire: item.commentaire || "",
     });
@@ -169,7 +175,11 @@ const [confirmAction, setConfirmAction] = useState(null);
     }
     setLoading(true);
     try {
-      await entretienAPI.update(editing._id, form);
+      await entretienAPI.update(editing._id, {
+        ...form,
+        date: new Date(form.date).toISOString(),
+        dateFin: new Date(form.dateFin).toISOString(),
+      });
       toast.success(t("entretiens.mis_a_jour"));
       resetForm();
       fetchData();

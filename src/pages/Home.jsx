@@ -176,9 +176,7 @@ const Home = () => {
       const id = item._id || item.id;
       // Image dynamique uniquement : si l'actualite n'a pas de photo, la carte
       // s'affiche sans image (aucune photo statique de remplacement).
-      const imageSrc = image
-        ? (image.startsWith("http") ? resolveImage(image) : API_URL + image)
-        : null;
+      const imageSrc = resolveImage(image);
 
       return (
         <Card key={id} className="group card-hover overflow-hidden">

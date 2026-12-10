@@ -14,15 +14,27 @@ const ToasterWrapper = () => {
           boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
         },
         success: {
+          style: {
+            background: "#f0fdf4",
+            color: "#166534",
+            border: "1px solid #86efac",
+            fontWeight: 600,
+          },
           iconTheme: {
-            primary: "hsl(var(--primary))",
-            secondary: "hsl(var(--primary-foreground))",
+            primary: "#15803d",
+            secondary: "#ffffff",
           },
         },
         error: {
+          style: {
+            background: "#fef2f2",
+            color: "#991b1b",
+            border: "1px solid #fca5a5",
+            fontWeight: 600,
+          },
           iconTheme: {
-            primary: "hsl(var(--destructive))",
-            secondary: "hsl(var(--destructive-foreground))",
+            primary: "#b91c1c",
+            secondary: "#ffffff",
           },
         },
       }}

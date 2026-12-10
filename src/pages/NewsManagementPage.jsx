@@ -87,6 +87,7 @@ var NewsManagementPage = function () {
     setEditingNews(null);
     setPendingFile(null);
     setPreviewUrl(null);
+    setChoix("url");
     setShowForm(false);
   };
 
@@ -116,8 +117,7 @@ var NewsManagementPage = function () {
     setLoading(true);
 
     try {
-      var hasFile = pendingFile instanceof File;
-      var hasUrl = form.image && form.image.trim() !== "";
+      var hasFile = choix === "image" && pendingFile instanceof File;
       if (hasFile) {
         var fd = new FormData();
         Object.entries(form).forEach(function (entry) {
@@ -133,15 +133,15 @@ var NewsManagementPage = function () {
           await newsAPI.create(fd);
         }
       } else if (editingNews) {
-      const formSansStatut2 = {};
-      Object.entries(form).forEach(function (entry) {
-        var k = entry[0]; var v = entry[1];
-        if (k === "status") return;
-        formSansStatut2[k] = v;
-      });
-      await newsAPI.update(editingNews._id, formSansStatut2);
-} else {
-        await newsAPI.create(form);
+        const formSansStatut = {};
+        Object.entries(form).forEach(function (entry) {
+          var k = entry[0]; var v = entry[1];
+          if (k === "status" || (k === "image" && choix !== "url")) return;
+          formSansStatut[k] = v;
+        });
+        await newsAPI.update(editingNews._id, formSansStatut);
+      } else {
+        await newsAPI.create(choix === "url" ? form : { ...form, image: "" });
       }
       toast.success(editingNews ? t("news.succes_modifier") : t("news.succes_creer"));
       notifyNewsChanged();
@@ -160,6 +160,7 @@ var NewsManagementPage = function () {
 
   var handleEdit = function (item) {
     setEditingNews(item);
+    setChoix("url");
     // Une image de remplacement (default-news.jpg) n'est pas une vraie URL :
     // on la laisse vide pour ne pas l'envoyer comme source a retraiter.
     const storedImage = item.image || "";
@@ -344,6 +345,8 @@ var NewsManagementPage = function () {
                     value={choix}
                     onValueChange={function (val) {
                       setChoix(val);
+                      setPendingFile(null);
+                      setPreviewUrl(val === "url" && form.image ? resolveImage(form.image) : null);
                     }}
                   >
                     <SelectTrigger className="w-full">

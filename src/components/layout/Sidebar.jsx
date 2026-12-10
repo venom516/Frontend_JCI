@@ -5,6 +5,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useI18n } from "../../contexts/I18nContext";
 import { useSidebar } from "../../contexts/SidebarContext";
 import { taskAPI, eventAPI } from "../../api/axios";
+import toast from "react-hot-toast";
 import SidebarItem from "./SidebarItem";
 import {
   Home, Info, Mail, Newspaper, LogIn, UserPlus,
@@ -14,6 +15,15 @@ import {
   Award, Star, Shield, ChevronDown, ChevronRight,
   ChevronLeft, Clock, Tag
 } from "lucide-react";
+
+const fetchAllPages = async (fetchPage) => {
+  const firstPage = await fetchPage(1);
+  const totalPages = Math.max(1, Number(firstPage.data.totalPages) || 1);
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) => fetchPage(index + 2))
+  );
+  return [firstPage, ...remainingPages].flatMap((response) => response.data.data || []);
+};
 
 const AccordionGroup = ({ title, icon: Icon, open, onToggle, onClose, items }) => {
   return (
@@ -73,7 +83,6 @@ const Sidebar = () => {
     { title: t("nav.membres"), href: "/members", icon: Users, roles: ["President"] },
     { title: t("nav.evenements"), href: "/events", icon: Calendar, roles: ["Membre", "President", "ConseillerMedia"] },
     { title: t("nav.actualites"), href: "/news", icon: Newspaper, roles: ["ConseillerMedia", "President"] },
-    { title: t("nav.publications"), href: "/publications", icon: Megaphone, roles: ["ConseillerMedia", "President"] },
     { title: t("nav.documents"), href: "/documents", icon: FileText, roles: ["SecretaireGeneral", "President"] },
   ];
 
@@ -137,21 +146,24 @@ const Sidebar = () => {
   // Mini-calendrier membre (tâches + événements)
   const [memberTasks, setMemberTasks] = useState([]);
   const [memberEvents, setMemberEvents] = useState([]);
+  const [assignedTasksOpen, setAssignedTasksOpen] = useState(false);
   const [calLoading, setCalLoading] = useState(false);
   const [calMonth, setCalMonth] = useState(new Date());
   const [selDate, setSelDate] = useState(null);
   const [selItems, setSelItems] = useState([]);
   const [detailItem, setDetailItem] = useState(null);
+  const [taskActionsOpen, setTaskActionsOpen] = useState(false);
+  const [taskActionLoading, setTaskActionLoading] = useState(false);
 
   useEffect(() => {
     if (["Membre", "VPFD", "VPPRE"].includes(user?.role) && user?._id) {
       setCalLoading(true);
       Promise.all([
-        taskAPI.getAll({ membre: user._id }),
-        eventAPI.getAll()
-      ]).then(([tRes, eRes]) => {
-        setMemberTasks(tRes.data.data || []);
-        setMemberEvents(eRes.data.data || []);
+        fetchAllPages((page) => taskAPI.getAll({ membre: user._id, limit: 500, page })),
+        fetchAllPages((page) => eventAPI.getAll({ limit: 500, page }))
+      ]).then(([tasks, events]) => {
+        setMemberTasks(tasks);
+        setMemberEvents(events);
       }).catch(() => {}).finally(() => setCalLoading(false));
     }
   }, [user?._id, user?.role]);
@@ -195,8 +207,42 @@ const Sidebar = () => {
     setDetailItem(null);
   };
 
-  const openDetail = (item) => setDetailItem(item);
-  const closeDetail = () => setDetailItem(null);
+  const openDetail = (item) => {
+    setDetailItem(item);
+    setTaskActionsOpen(false);
+  };
+  const closeDetail = () => {
+    setDetailItem(null);
+    setTaskActionsOpen(false);
+  };
+
+  const refreshMemberTasks = async () => {
+    if (!user?._id) return;
+    try {
+      const tasks = await fetchAllPages((page) => taskAPI.getAll({ membre: user._id, limit: 500, page }));
+      setMemberTasks(tasks);
+    } catch (_) {}
+  };
+
+  const updateTaskStatus = async (statut) => {
+    if (!detailItem?._id || taskActionLoading) return;
+    setTaskActionLoading(true);
+    try {
+      const response = await taskAPI.updateStatus(detailItem._id, statut);
+      const updated = response.data.data;
+      setDetailItem((current) => current ? { ...current, ...updated } : current);
+      setMemberTasks((current) => current.map((task) => task._id === detailItem._id ? { ...task, ...updated } : task));
+      setTaskActionsOpen(false);
+      toast.success(statut === 'terminée'
+        ? (lang === 'fr' ? 'Tâche terminée. Le président a été notifié.' : 'Task completed.')
+        : (lang === 'fr' ? 'Tâche passée en cours.' : 'Task started.'));
+      await refreshMemberTasks();
+    } catch (error) {
+      toast.error(error.response?.data?.message || (lang === 'fr' ? 'Erreur lors de la mise à jour.' : 'Update error.'));
+    } finally {
+      setTaskActionLoading(false);
+    }
+  };
 
   const initials = user ? `${user.prenom?.[0] || ""}${user.nom?.[0] || ""}`.toUpperCase() : "JCI";
 
@@ -297,6 +343,15 @@ const Sidebar = () => {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-hide">
           {isAuthenticated ? (
             <>
+              {["President", "ConseillerMedia"].includes(user?.role) && (
+                <SidebarItem
+                  item={{ title: t("nav.publications"), href: "/publications", icon: Megaphone }}
+                  onClick={() => {
+                    close();
+                    navigate("/publications");
+                  }}
+                />
+              )}
               {user?.role === "SecretaireGeneral" && (
                 <>
                   <SidebarItem item={{ title: t("nav.dashboard"), href: "/dashboard/sg", icon: LayoutDashboard }} onClick={close} />
@@ -317,7 +372,6 @@ const Sidebar = () => {
                 <>
                   <SidebarItem item={{ title: t("nav.profil"), href: "/profile", icon: UserCircle }} onClick={close} />
                   <SidebarItem item={{ title: t("nav.actualites"), href: "/news", icon: Newspaper }} onClick={close} />
-                  <SidebarItem item={{ title: t("nav.publications"), href: "/publications", icon: Megaphone }} onClick={close} />
                   <AccordionGroup
                     title={t("nav.calendrier")}
                     icon={Calendar}
@@ -390,6 +444,45 @@ const Sidebar = () => {
                   <SidebarItem item={{ title: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard }} onClick={close} />
                   <SidebarItem item={{ title: t("nav.profil"), href: "/profile", icon: UserCircle }} onClick={close} />
                   <SidebarItem item={{ title: t("nav.evenements"), href: "/events", icon: Calendar }} onClick={close} />
+                  <button
+                    type="button"
+                    onClick={() => setAssignedTasksOpen((open) => !open)}
+                    aria-expanded={assignedTasksOpen}
+                    className="flex items-center gap-3 w-full text-sm font-medium rounded-lg px-3 py-2.5 text-surface-700 hover:bg-surface-100 hover:text-surface-900 transition-all duration-200"
+                  >
+                    <ListTodo className="w-4 h-4 flex-shrink-0" />
+                    <span className="flex-1 text-left">{t("dashboard.mes_taches")}</span>
+                    <span className="text-xs text-surface-400">{memberTasks.length}</span>
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${assignedTasksOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {assignedTasksOpen && (
+                    <div className="ms-4 space-y-1 border-s-2 border-primary-200 ps-2">
+                      {memberTasks.length === 0 ? (
+                        <p className="px-2 py-2 text-xs text-surface-400">
+                          {lang === "fr" ? "Aucune tâche assignée." : lang === "ar" ? "لا توجد مهام مُسندة." : "No assigned tasks."}
+                        </p>
+                      ) : (
+                        [...memberTasks]
+                          .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+                          .map((task) => (
+                            <button
+                              key={task._id}
+                              type="button"
+                              onClick={() => openDetail({ ...task, _itemType: "task" })}
+                              className="w-full text-left rounded-lg px-2 py-2 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                            >
+                              <span className="block truncate text-xs font-medium text-surface-700 dark:text-gray-200">
+                                {task.titre}
+                              </span>
+                              <span className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-surface-400">
+                                <span>{formatDateTime(task.deadline)}</span>
+                                <span className="shrink-0">{task.statut}</span>
+                              </span>
+                            </button>
+                          ))
+                      )}
+                    </div>
+                  )}
                   <div className="pt-3 pb-1 px-2">
                     <p className="text-xs font-semibold text-surface-400 dark:text-gray-500 uppercase tracking-wider">{t("dashboard.mes_taches")}</p>
                   </div>
@@ -602,6 +695,60 @@ const Sidebar = () => {
                 <div>
                   <p className="text-xs font-semibold text-surface-400 dark:text-gray-500 uppercase tracking-wider mb-1">{t("sidebar.detail_ordre_jour")}</p>
                   <p className="text-surface-700 dark:text-gray-300 whitespace-pre-wrap">{detailItem.ordreDuJour}</p>
+                </div>
+              )}
+              {detailItem._itemType === 'task' && (
+                <div className="pt-2 border-t border-surface-200 dark:border-gray-700 space-y-2">
+                  {taskActionsOpen && (
+                    <div className="flex flex-wrap gap-2">
+                      {detailItem.statut !== 'terminée' && detailItem.statut !== 'annulée' && (
+                        <button
+                          type="button"
+                          disabled={taskActionLoading || detailItem.statut === 'en-cours'}
+                          onClick={() => updateTaskStatus('en-cours')}
+                          className="px-3 py-2 rounded-lg text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
+                        >
+                          En cours
+                        </button>
+                      )}
+                      {detailItem.statut !== 'terminée' && detailItem.statut !== 'annulée' && (
+                        <button
+                          type="button"
+                          disabled={taskActionLoading}
+                          onClick={() => updateTaskStatus('terminée')}
+                          className="px-3 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          Terminée
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {!['terminée', 'annulée'].includes(detailItem.statut) && (
+                      <button
+                        type="button"
+                        disabled={taskActionLoading}
+                        onClick={() => setTaskActionsOpen((open) => !open)}
+                        className="px-3 py-2 rounded-lg text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50"
+                      >
+                        Modifier
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setTaskActionsOpen(false)}
+                      className="px-3 py-2 rounded-lg text-sm font-medium bg-surface-100 text-surface-700 hover:bg-surface-200 dark:bg-gray-800 dark:text-gray-200"
+                    >
+                      Voir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeDetail}
+                      className="px-3 py-2 rounded-lg text-sm font-medium border border-surface-200 text-surface-700 hover:bg-surface-100 dark:border-gray-700 dark:text-gray-200"
+                    >
+                      Fermer
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

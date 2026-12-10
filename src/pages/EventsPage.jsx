@@ -20,6 +20,18 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 // sous /api. Construire l'URL avec API_URL produisait donc un 404 sur l'image.
 const MEDIA_URL = API_URL.replace(/\/api\/?$/, "");
 
+const fetchAllEventPages = async () => {
+  const limit = 500;
+  const firstPage = await eventAPI.getAll({ limit, page: 1 });
+  const totalPages = Math.max(1, Number(firstPage.data.totalPages) || 1);
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) =>
+      eventAPI.getAll({ limit, page: index + 2 })
+    )
+  );
+  return [firstPage, ...remainingPages].flatMap((response) => response.data.data || []);
+};
+
 const EventsPage = () => {
     const { user } = useAuth();
     // La gestion des événements revient au Président et au Conseiller Média.
@@ -52,8 +64,8 @@ const EventsPage = () => {
     const silencieux = options.silencieux === true;
     if (!silencieux) setLoading(true);
     try {
-      const response = await eventAPI.getAll();
-      setEvents(response.data.data || []);
+      const allEvents = await fetchAllEventPages();
+      setEvents(allEvents);
       return true;
     } catch (error) {
       // Sans cela, un timeout, un 401 et une coupure réseau affichent tous
