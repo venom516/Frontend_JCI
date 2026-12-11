@@ -1198,6 +1198,7 @@ const translations = {
     "error.verification_role": "Veuillez choisir un rôle",
     /* Sidebar */
     "sidebar.calendar_title": "Calendrier",
+    "sidebar.publicationsoon": "Bientôt",
     "sidebar.cal_day_lun": "L",
     "sidebar.cal_day_mar": "M",
     "sidebar.cal_day_mer": "M",
@@ -2412,6 +2413,7 @@ const translations = {
     "forgot.error_mdp_correspondance": "كلمات المرور غير متطابقة",
     /* Sidebar */
     "sidebar.calendar_title": "التقويم",
+    "sidebar.publicationsoon": "قريباً",
     "sidebar.cal_day_lun": "ن",
     "sidebar.cal_day_mar": "ث",
     "sidebar.cal_day_mer": "ر",
@@ -3610,6 +3612,7 @@ const translations = {
     "error.verification_role": "Please choose a role",
     /* Sidebar */
     "sidebar.calendar_title": "Calendar",
+    "sidebar.publicationsoon": "Soon",
     "sidebar.cal_day_lun": "M",
     "sidebar.cal_day_mar": "T",
     "sidebar.cal_day_mer": "W",

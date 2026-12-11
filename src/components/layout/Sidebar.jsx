@@ -345,11 +345,8 @@ const Sidebar = () => {
             <>
               {["President", "ConseillerMedia"].includes(user?.role) && (
                 <SidebarItem
-                  item={{ title: t("nav.publications"), href: "/publications", icon: Megaphone }}
-                  onClick={() => {
-                    close();
-                    navigate("/publications");
-                  }}
+                  item={{ title: t("nav.publications"), href: "/publications", icon: Megaphone, disabled: true }}
+                  onClick={() => toast(t("sidebar.publicationsoon"), {icon: '⟳' })}
                 />
               )}
               {user?.role === "SecretaireGeneral" && (
