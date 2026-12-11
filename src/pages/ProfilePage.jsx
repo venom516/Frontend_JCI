@@ -91,13 +91,21 @@ export default function ProfilePage() {
     }
   };
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+      ...(name === "password" && !value ? { passwordConfirm: "" } : {})
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { toast.error(t("profile.validation_email_invalide")); setLoading(false); return; }
+      if (!form.password && form.passwordConfirm) { toast.error(t("profile.validation_mdp_requis")); setLoading(false); return; }
       if (form.password) {
         if (form.password.length < 6) { toast.error(t("profile.validation_mdp_longueur")); setLoading(false); return; }
         if (!/[A-Z]/.test(form.password)) { toast.error(t("profile.validation_mdp_majuscule")); setLoading(false); return; }
@@ -256,7 +264,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                   <Label>{t("profile.confirmer_mdp")}</Label>
-                  <Input name="passwordConfirm" type="password" value={form.passwordConfirm} onChange={handleChange} placeholder={t("profile.confirmer_mdp")} />
+                  <Input name="passwordConfirm" type="password" value={form.passwordConfirm} onChange={handleChange} placeholder={t("profile.confirmer_mdp")} disabled={!form.password} required={Boolean(form.password)} />
                 </div>
               </div>
             </div>

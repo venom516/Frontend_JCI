@@ -36,18 +36,36 @@ const DetailRow = ({ icon, label, value }) => {
  * Calendrier global : affiche tous les événements ET toutes les tâches
  * de l'association sur un même calendrier. Un clic ouvre le détail.
  */
-export default function GlobalCalendar() {
+const fetchAllPages = async (fetchPage) => {
+  const firstPage = await fetchPage(1);
+  const totalPages = Math.max(1, Number(firstPage.data?.totalPages) || 1);
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) => fetchPage(index + 2))
+  );
+  return [firstPage, ...remainingPages].flatMap((response) => response.data?.data || []);
+};
+
+export default function GlobalCalendar({ memberId }) {
   const { t, lang, formatDateTime, translateStatus } = useI18n();
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState(null);
   const [open, setOpen] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       try {
-        const [evRes, taskRes] = await Promise.all([eventAPI.getAll(), taskAPI.getAll()]);
-        const events = (evRes.data?.data || []).map((e) => ({
+        setLoadError(false);
+        const [eventsData, tasksData] = await Promise.all([
+          fetchAllPages((page) => eventAPI.getAll({ page, limit: 500 })),
+          fetchAllPages((page) => taskAPI.getAll({
+            ...(memberId ? { membre: memberId } : {}),
+            page,
+            limit: 500,
+          })),
+        ]);
+        const events = eventsData.map((e) => ({
           id: "event-" + e._id,
           title: e.titre,
           start: e.date,
@@ -57,7 +75,7 @@ export default function GlobalCalendar() {
           borderColor: "#06B6D4",
           extendedProps: { kind: "evenement", raw: e },
         }));
-        const tasks = (taskRes.data?.data || []).map((task) => ({
+        const tasks = tasksData.map((task) => ({
           id: "task-" + task._id,
           title: task.titre,
           start: task.deadline,
@@ -70,10 +88,11 @@ export default function GlobalCalendar() {
       } catch (err) {
         console.error("Erreur chargement calendrier global:", err);
         setItems([]);
+        setLoadError(true);
       }
     };
     load();
-  }, []);
+  }, [memberId]);
 
   const filtered = useMemo(
     () => (filter === "all" ? items : items.filter((i) => i.extendedProps.kind === filter)),
@@ -118,7 +137,11 @@ export default function GlobalCalendar() {
           </p>
         </CardHeader>
         <CardContent>
-          {filtered.length === 0 ? (
+          {loadError ? (
+            <p className="text-sm text-destructive text-center py-12">
+              {t("dashboard.calendrier_erreur")}
+            </p>
+          ) : filtered.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-12">
               {t("dashboard.aucun_element_calendrier")}
             </p>
@@ -191,10 +214,12 @@ export default function GlobalCalendar() {
             </div>
 
             <div className="flex gap-2 mt-6">
-              <Button asChild className="flex-1">
-                <Link to={isEvent ? "/events" : "/tasks"}>{t("common.voir")}</Link>
-              </Button>
-              <Button onClick={() => setOpen(false)} variant="ghost" className="flex-1">
+              {(!memberId || isEvent) && (
+                <Button asChild className="flex-1">
+                  <Link to={isEvent ? "/events" : "/tasks"}>{t("common.voir")}</Link>
+                </Button>
+              )}
+              <Button onClick={() => setOpen(false)} variant="ghost" className={!memberId || isEvent ? "flex-1" : "w-full"}>
                 {t("common.fermer")}
               </Button>
             </div>

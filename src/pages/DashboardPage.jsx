@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Users, CheckCircle, Clock, CalendarDays, FileText, 
+  Users, CheckCircle, Clock, CalendarDays, FileText,
   Newspaper, Megaphone, Loader2, ListTodo, Eye
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -117,72 +117,73 @@ export default function DashboardPage() {
           />
           <GlobalCalendar />
         </>
+      ) : isMember ? (
+        <GlobalCalendar memberId={user?._id} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("dashboard.evenements_a_venir")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="space-y-3">
-                {[1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
-              </div>
-            ) : data?.upcomingEvents?.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">{t("dashboard.aucun_evenement")}</p>
-            ) : (
-              <div className="space-y-3">
-                {data?.upcomingEvents?.slice(0, 5).map((ev) => (
-                  <div key={ev._id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <CalendarDays className="h-4 w-4 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">{ev.titre}</p>
-                        <p className="text-xs text-muted-foreground">{formatDate?.(ev.date) || ev.date}</p>
-                      </div>
-                    </div>
-                    <Badge variant="secondary">{translateStatus?.(ev.statut) || t("events.planifiee")}</Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Tâches récentes pour les membres */}
-        {(isMember || isPresident) && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">{t("dashboard.mes_taches")}</CardTitle>
+              <CardTitle className="text-lg">{t("dashboard.evenements_a_venir")}</CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="space-y-3">
-                  {[1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                  {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
                 </div>
-              ) : data?.myTasks?.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">{t("dashboard.aucune_tache")}</p>
+              ) : data?.upcomingEvents?.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">{t("dashboard.aucun_evenement")}</p>
               ) : (
                 <div className="space-y-3">
-                  {data?.myTasks?.slice(0, 5).map((task) => (
-                    <div key={task._id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
+                  {data?.upcomingEvents?.slice(0, 5).map((ev) => (
+                    <div key={ev._id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
                       <div className="flex items-center gap-3">
-                        <div className={`w-2 h-2 rounded-full ${
-                          task.statut === "terminée" || task.statut === "terminee" ? "bg-emerald-500" :
-                          task.statut === "en-cours" ? "bg-amber-500" :
-                          task.statut === "assignée" || task.statut === "assignee" ? "bg-blue-500" :
-                          "bg-gray-400"
-                        }`} />
-                        <span className="text-sm font-medium">{task.titre}</span>
+                        <CalendarDays className="h-4 w-4 text-primary" />
+                        <div>
+                          <p className="text-sm font-medium">{ev.titre}</p>
+                          <p className="text-xs text-muted-foreground">{formatDate?.(ev.date) || ev.date}</p>
+                        </div>
                       </div>
-                      <Badge variant="outline">{translateStatus?.(task.statut) || task.statut}</Badge>
+                      <Badge variant="secondary">{translateStatus?.(ev.statut) || t("events.planifiee")}</Badge>
                     </div>
                   ))}
                 </div>
               )}
             </CardContent>
           </Card>
-        )}
+
+          {/* Tâches récentes pour les membres */}
+          {(isMember || isPresident) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">{t("dashboard.mes_taches")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                  </div>
+                ) : data?.myTasks?.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">{t("dashboard.aucune_tache")}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {data?.myTasks?.slice(0, 5).map((task) => (
+                      <div key={task._id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-2 h-2 rounded-full ${task.statut === "terminée" || task.statut === "terminee" ? "bg-emerald-500" :
+                              task.statut === "en-cours" ? "bg-amber-500" :
+                                task.statut === "assignée" || task.statut === "assignee" ? "bg-blue-500" :
+                                  "bg-gray-400"
+                            }`} />
+                          <span className="text-sm font-medium">{task.titre}</span>
+                        </div>
+                        <Badge variant="outline">{translateStatus?.(task.statut) || task.statut}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
       )}
     </div>

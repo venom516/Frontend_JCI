@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
-import { dashboardAPI, newsAPI, taskAPI, eventAPI } from "../api/axios";
+import { dashboardAPI, newsAPI } from "../api/axios";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
 import { Skeleton } from "../components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -9,7 +9,8 @@ import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ClipboardList, CheckCircle, Calendar, Users, Mail, Pencil, Newspaper, RefreshCw, Eye, Clock, Target, ChevronRight, Award, Star, Shield } from "lucide-react";
+import { ClipboardList, CheckCircle, Calendar, Users, Mail, Pencil, Newspaper, RefreshCw, Eye, ChevronRight, Award, Star, Shield } from "lucide-react";
+import GlobalCalendar from "../components/dashboard/GlobalCalendar";
 
 const roleConfig = {
   Membre: { title: "dashboard.membre", icon: Users, badge: "bg-primary-500 to-accent-cyan" },
@@ -28,8 +29,6 @@ const MembreDashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [recentNews, setRecentNews] = useState([]);
   const [profileData, setProfileData] = useState(null);
-  const [upcomingTasks, setUpcomingTasks] = useState([]);
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
 
   useEffect(() => {
     fetchData();
@@ -45,13 +44,6 @@ const MembreDashboard = () => {
 
       const newsRes = await newsAPI.getPublic({ limit: 5 });
       setRecentNews(newsRes.data.data || []);
-
-      const [tasksRes, eventsRes] = await Promise.all([
-        taskAPI.getAll({ limit: 5, sort: 'deadline' }).catch(() => ({ data: { data: [] } })),
-        eventAPI.getAll({ limit: 5 }).catch(() => ({ data: { data: [] } }))
-      ]);
-      setUpcomingTasks(tasksRes.data.data || []);
-      setUpcomingEvents(eventsRes.data.data || []);
 
     } catch (error) {
       console.error("Erreur chargement dashboard:", error);
@@ -136,56 +128,9 @@ const MembreDashboard = () => {
           />
         </div>
 
-        <Card className="p-6 md:p-8 card-hover mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Calendar className="w-6 h-6 text-accent-cyan" />
-            <CardTitle className="section-title font-display text-xl font-bold text-surface-800">{t("dashboard.calendrier")}</CardTitle>
-          </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="w-4 h-4 text-primary-500" />
-                <h3 className="font-semibold text-surface-700 text-sm uppercase tracking-wide">{t("dashboard.taches_a_venir")}</h3>
-              </div>
-              {upcomingTasks.length === 0 ? (
-                <p className="text-sm text-surface-400 italic">{t("dashboard.aucune_tache")}</p>
-              ) : (
-                <div className="space-y-2">
-                  {upcomingTasks.slice(0, 3).map(t => (
-                    <div key={t._id} className="flex items-start gap-2 p-2 rounded-lg bg-surface-50/80">
-                      <Clock className="w-4 h-4 text-accent-amber mt-0.5 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-surface-800 truncate">{t.titre || t.title}</p>
-                        <p className="text-xs text-surface-500">{t.deadline ? formatDate(t.deadline) : ''}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Calendar className="w-4 h-4 text-accent-emerald" />
-                <h3 className="font-semibold text-surface-700 text-sm uppercase tracking-wide">{t("dashboard.evenements")}</h3>
-              </div>
-              {upcomingEvents.length === 0 ? (
-                <p className="text-sm text-surface-400 italic">{t("dashboard.aucun_evenement")}</p>
-              ) : (
-                <div className="space-y-2">
-                  {upcomingEvents.slice(0, 3).map(e => (
-                    <div key={e._id} className="flex items-start gap-2 p-2 rounded-lg bg-surface-50/80">
-                      <Calendar className="w-4 h-4 text-accent-cyan mt-0.5 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-surface-800 truncate">{e.titre || e.title}</p>
-                        <p className="text-xs text-surface-500">{e.date ? formatDate(e.date) : ''}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </Card>
+        <div className="mb-8">
+          <GlobalCalendar memberId={user?._id} />
+        </div>
 
         <Card className="p-6 md:p-8 card-hover mb-8">
           <div className="flex justify-between items-center mb-6">
