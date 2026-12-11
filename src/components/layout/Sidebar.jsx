@@ -343,7 +343,7 @@ const Sidebar = () => {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-hide">
           {isAuthenticated ? (
             <>
-              {["President", "ConseillerMedia"].includes(user?.role) && (
+              {["President", "SuperAdmin", "ConseillerMedia"].includes(user?.role) && (
                 <SidebarItem
                   item={{ title: t("nav.publications"), href: "/publications", icon: Megaphone, disabled: true }}
                   onClick={() => toast(t("sidebar.publicationsoon"), {icon: '⟳' })}
@@ -387,7 +387,7 @@ const Sidebar = () => {
                   />
                 </>
               )}
-              {user?.role === "President" && (
+              {["President", "SuperAdmin"].includes(user?.role) && (
                 <>
                   {navItems.map((item) => (
                     <SidebarItem key={item.href} item={item} onClick={close} />
@@ -555,7 +555,7 @@ const Sidebar = () => {
                   </div>
                 </>
               )}
-              {!["President", "SecretaireGeneral", "ConseillerMedia", "Membre", "VPFD", "VPPRE"].includes(user?.role) && (
+              {!["President", "SuperAdmin", "SecretaireGeneral", "ConseillerMedia", "Membre", "VPFD", "VPPRE"].includes(user?.role) && (
                 <>
                   {navItems.map((item) => (
                     <SidebarItem key={item.href} item={item} onClick={close} />

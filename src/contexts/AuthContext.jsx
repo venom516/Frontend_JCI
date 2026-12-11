@@ -141,18 +141,18 @@ export const AuthProvider = ({ children }) => {
   // 6. FONCTIONS DE RÔLES
   // ============================================================
   const hasRole = (role) => {
-    return user?.role === role;
+    return user?.role === role || (user?.role === "SuperAdmin" && role === "President");
   };
 
   const hasAnyRole = (roles) => {
     if (!roles || roles.length === 0) return true;
-    return roles.includes(user?.role);
+    return roles.includes(user?.role) || (user?.role === "SuperAdmin" && roles.includes("President"));
   };
 
   // ============================================================
   // 6. RÔLES UTILISATEUR (DÉRIVÉS)
   // ============================================================
-  const isPresident = user?.role === "President";
+  const isPresident = user?.role === "President" || user?.role === "SuperAdmin";
   const isSecretaire = user?.role === "SecretaireGeneral";
   const isMedia = user?.role === "ConseillerMedia";
   const isAdmin = user?.role === "Admin";

@@ -36,7 +36,7 @@ const EventsPage = () => {
     const { user } = useAuth();
     // La gestion des événements revient au Président et au Conseiller Média.
     const canManageEvents =
-      user?.role === "President" || user?.role === "ConseillerMedia";
+      user?.role === "SuperAdmin" || user?.role === "President" || user?.role === "ConseillerMedia";
     const { t, formatDate } = useI18n();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
