@@ -2,13 +2,14 @@
 import toast from "react-hot-toast";
 import { contactAPI } from "../api/axios";
 import { useI18n } from "../contexts/I18nContext";
+import { useSiteConfig } from "../contexts/SiteConfigContext";
 import jci from "../config/jci";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { Label } from "../components/ui/label";
 import { Card } from "../components/ui/card";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, Globe } from "lucide-react";
 const IconFacebook = ({ className }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
     <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
@@ -29,9 +30,14 @@ const IconLinkedin = ({ className }) => (
 
 const ContactPage = () => {
   const { t } = useI18n();
+  const { config: siteConfig } = useSiteConfig();
   const [form, setForm] = useState({ nom: "", email: "", message: "" });
   const [envoye, setEnvoye] = useState(false);
   const [loading, setLoading] = useState(false);
+  const contactEmail = siteConfig.contactEmail || "contact@mail.jcisidimansour.cc";
+  const contactPhone = siteConfig.contactPhone || jci.telephone;
+  const website = siteConfig.siteWeb || "www.jcisidimansour.cc";
+  const websiteUrl = /^https?:\/\//i.test(website) ? website : `https://${website}`;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -130,7 +136,7 @@ const ContactPage = () => {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.email_info")}</p>
-                        <a href={jci.email_contact_lien} className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{jci.email}</a>
+                        <a href={`mailto:${contactEmail}`} className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{contactEmail}</a>
                       </div>
                     </div>
                   </Card>
@@ -142,7 +148,7 @@ const ContactPage = () => {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.telephone_info")}</p>
-                        <span className="text-foreground text-sm font-sans">{jci.telephone}</span>
+                        <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{contactPhone}</a>
                       </div>
                     </div>
                   </Card>
@@ -154,7 +160,19 @@ const ContactPage = () => {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.adresse_info")}</p>
-                        <span className="text-foreground text-sm font-sans">{jci.adresse}</span>
+                        <span className="text-foreground text-sm font-sans">{siteConfig.adresse || "Sidi Mansour, Sfax"}</span>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <Card className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
+                        <Globe className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("home.site_web")}</p>
+                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{website}</a>
                       </div>
                     </div>
                   </Card>

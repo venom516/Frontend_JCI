@@ -50,29 +50,6 @@ export default function ProfilePage() {
     }
   }, [user]);
 
-  const processImage = (file) => {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const size = Math.min(img.width, img.height);
-        const offsetX = (img.width - size) / 2;
-        const offsetY = (img.height - size) / 2;
-        const canvas = document.createElement("canvas");
-        const maxDim = 500;
-        const finalSize = Math.min(size, maxDim);
-        canvas.width = finalSize;
-        canvas.height = finalSize;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, offsetX, offsetY, size, size, 0, 0, finalSize, finalSize);
-        resolve(canvas.toDataURL("image/jpeg", 0.9));
-      };
-      img.onerror = () => reject(new Error("Image invalide"));
-      const reader = new FileReader();
-      reader.onload = (e) => { img.src = e.target.result; };
-      reader.readAsDataURL(file);
-    });
-  };
-
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -81,8 +58,15 @@ export default function ProfilePage() {
     if (file.size > 5 * 1024 * 1024) { toast.error(t("profile.erreur_taille")); return; }
     setPhotoUploading(true);
     try {
-      const processed = await processImage(file);
-      setPhotoPreview(processed);
+      const photo = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === "string"
+          ? resolve(reader.result)
+          : reject(new Error("Impossible de lire l'image sélectionnée"));
+        reader.onerror = () => reject(reader.error || new Error("Impossible de lire l'image sélectionnée"));
+        reader.readAsDataURL(file);
+      });
+      setPhotoPreview(photo);
       toast.success(t("profile.photo_prete"));
     } catch {
       toast.error(t("profile.erreur_image"));

@@ -2,8 +2,7 @@
 import { useI18n } from "../contexts/I18nContext";
 import { useSiteConfig } from "../contexts/SiteConfigContext";
 import jci from "../config/jci";
-import { Card } from "../components/ui/card";
-import { Mail, Phone, MapPin, Sparkles, Eye } from "lucide-react";
+import { Mail, Phone, MapPin, Sparkles, Eye, Globe } from "lucide-react";
 const API_URL = import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5001";
 
 const IconFacebook = ({ className }) => (
@@ -24,113 +23,92 @@ const IconLinkedin = ({ className }) => (
   </svg>
 );
 
+const IconYoutube = ({ className }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
+  </svg>
+);
+
 const AboutPage = () => {
   const { t } = useI18n();
   const { config: siteConfig } = useSiteConfig();
+  const contactEmail = siteConfig.contactEmail || "contact@mail.jcisidimansour.cc";
+  const contactPhone = siteConfig.contactPhone || jci.telephone;
+  const website = siteConfig.siteWeb || "www.jcisidimansour.cc";
+  const websiteUrl = /^https?:\/\//i.test(website) ? website : `https://${website}`;
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
       <div className="page-container">
         <div className="max-w-4xl mx-auto">
           {siteConfig.groupPhoto && (
             <div className="mb-8 rounded-2xl overflow-hidden shadow-soft-lg animate-fade-in-up">
-              <img src={siteConfig.groupPhoto.startsWith('http') ? siteConfig.groupPhoto : API_URL + siteConfig.groupPhoto} alt="Photo de groupe JCI Sidi Mansour" className="w-full object-cover max-h-96" />
+              <img src={siteConfig.groupPhoto.startsWith('http') ? siteConfig.groupPhoto : API_URL + siteConfig.groupPhoto} alt={t("alt.group_photo")} className="w-full object-cover max-h-96" />
             </div>
           )}
           <div className="bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl p-0 overflow-hidden animate-fade-in-up shadow-soft-lg">
             <div className="bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 p-8 md:p-12 text-white text-center font-sans">
-              <h1 className="font-sans text-4xl md:text-5xl font-bold tracking-tight text-white">{jci.nom}</h1>
+              <h1 className="font-sans text-4xl md:text-5xl font-bold tracking-tight text-white">{t("about.page_h1")}</h1>
               <p className="text-xl font-light text-white mt-2 font-sans">{siteConfig.slogan || jci.slogan}</p>
             </div>
 
             <div className="p-6 md:p-8 text-white font-sans">
               <div className="space-y-6">
-                <p className="text-lg leading-relaxed text-white/90 font-sans">{t("about.description")}</p>
+                <div className="space-y-4">
+                  <p className="text-lg leading-relaxed text-white/90 font-sans">{t("about.description")}</p>
+                  <p className="text-lg leading-relaxed text-white/90 font-sans">{t("about.intro_two")}</p>
+                </div>
 
                 <div className="grid md:grid-cols-2 gap-4 mt-6">
                   <div className="p-6 bg-white/10 backdrop-blur-sm border-l-4 border-white/30 rounded-2xl font-sans">
-                    <h3 className="font-sans font-semibold text-white text-lg flex items-center gap-2">
+                    <h2 className="font-sans font-semibold text-white text-lg flex items-center gap-2">
                       <Sparkles className="w-5 h-5 text-white/90 flex-shrink-0" />
-                      {t("about.mission")}
-                    </h3>
-                    <p className="mt-2 text-white/80 font-sans">{t("about.mission_texte")}</p>
+                      {t("about.impact_title")}
+                    </h2>
+                    <p className="mt-2 text-white/80 font-sans">{t("about.impact_text")}</p>
                   </div>
 
                   <div className="p-6 bg-white/10 backdrop-blur-sm border-l-4 border-white/30 rounded-2xl font-sans">
-                    <h3 className="font-sans font-semibold text-white text-lg flex items-center gap-2">
+                    <h2 className="font-sans font-semibold text-white text-lg flex items-center gap-2">
                       <Eye className="w-5 h-5 text-white/90 flex-shrink-0" />
-                      {t("about.vision")}
-                    </h3>
-                    <p className="mt-2 text-white/80 font-sans">{t("about.vision_texte")}</p>
+                      {t("about.governance_title")}
+                    </h2>
+                    <p className="mt-2 text-white/80 font-sans">{t("about.governance_text")}</p>
                   </div>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-3 mt-4">
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <Mail className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.email_info")}</p>
-                        <a href={jci.email_contact_lien} className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{jci.email}</a>
-                      </div>
+                <div className=" font-sans">
+                  <div className="flex mt-6 m-2 gap-3 place-content-center">
+                    <div className="flex items-start gap-2">
+                      <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
+                      <a href={`mailto:${contactEmail}`} className="break-all text-white/90 transition-colors hover:text-white">{contactEmail}</a>
                     </div>
-                  </Card>
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <Phone className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.telephone_info")}</p>
-                        <span className="text-foreground text-sm font-sans">{jci.telephone}</span>
-                      </div>
+                    <div className="flex items-start gap-2">
+                      <Phone className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
+                      <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="text-white/90 transition-colors hover:text-white">{contactPhone}</a>
                     </div>
-                  </Card>
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <MapPin className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.adresse_info")}</p>
-                        <span className="text-foreground text-sm font-sans">{jci.adresse}</span>
-                      </div>
+                    <div className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
+                      <span className="text-white/90">{siteConfig.adresse || "Sidi Mansour, Sfax"}</span>
                     </div>
-                  </Card>
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <IconFacebook className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.facebook_info")}</p>
-                        <a href={jci.facebook} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{jci.facebook_nom}</a>
-                      </div>
+                    <div className="flex items-start gap-2">
+                      <Globe className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
+                      <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="break-all text-white/90 transition-colors hover:text-white">{website}</a>
                     </div>
-                  </Card>
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <IconInstagram className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.instagram_info")}</p>
-                        <a href={jci.instagram} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{jci.instagram_nom}</a>
-                      </div>
-                    </div>
-                  </Card>
-                  <Card className="p-4 rounded-2xl font-sans">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <IconLinkedin className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-sans">{t("contact.linkedin_info")}</p>
-                        <a href={jci.linkedin} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-sans">{jci.linkedin_nom}</a>
-                      </div>
-                    </div>
-                  </Card>
+                  </div>
+                  <div className="flex items-center justify-center gap-8 mt-6">
+                    <a href={jci.facebook} target="_blank" rel="noopener noreferrer" aria-label={t("contact.facebook_info")} className="text-white/80 transition-colors hover:text-white">
+                      <IconFacebook className="h-7 w-7" />
+                    </a>
+                    <a href={jci.instagram} target="_blank" rel="noopener noreferrer" aria-label={t("contact.instagram_info")} className="text-white/80 transition-colors hover:text-white">
+                      <IconInstagram className="h-7 w-7" />
+                    </a>
+                    <a href={jci.linkedin} target="_blank" rel="noopener noreferrer" aria-label={t("contact.linkedin_info")} className="text-white/80 transition-colors hover:text-white">
+                      <IconLinkedin className="h-7 w-7" />
+                    </a>
+                    <a href={jci.youtube} target="_blank" rel="noopener noreferrer" aria-label={jci.youtube_nom} className="text-white/80 transition-colors hover:text-white">
+                      <IconYoutube className="h-7 w-7" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

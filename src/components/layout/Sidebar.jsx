@@ -12,7 +12,7 @@ import {
   LayoutDashboard, Users, Calendar, ListTodo,
   Megaphone, FileText, UserCircle,
   CheckSquare, Phone, Globe, X, LogOut,
-  Award, Star, Shield, ChevronDown, ChevronRight,
+  Award, Star, Shield, Handshake, ChevronDown, ChevronRight,
   ChevronLeft, Clock, Tag
 } from "lucide-react";
 
@@ -100,6 +100,7 @@ const Sidebar = () => {
   const presidentItems = [
     { title: t("nav.contacts"), href: "/president/contacts", icon: Phone, roles: ["President"] },
     { title: t("nav.config"), href: "/president/config", icon: Globe, roles: ["President"] },
+    { title: t("home.manage_content"), href: "/president/home-content", icon: Handshake, roles: ["President"] },
   ];
 
   const dashboardItems = [

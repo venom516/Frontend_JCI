@@ -5,13 +5,19 @@ import { siteConfigAPI } from "../api/axios";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import { Skeleton } from "../components/ui/skeleton";
-import { AlertCircle, CheckCircle, Globe, Settings, X, Upload } from "lucide-react";
+import { AlertCircle, CheckCircle, Globe, Settings, X, Upload, Phone } from "lucide-react";
 
 const PresidentSiteConfig = () => {
   const { t } = useI18n();
   const { refresh } = useSiteConfig();
   const [slogan, setSlogan] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [phoneIsCustom, setPhoneIsCustom] = useState(false);
+  const [contactEmail, setContactEmail] = useState("");
+  const [adresse, setAdresse] = useState("");
+  const [siteWeb, setSiteWeb] = useState("");
   const [groupPhoto, setGroupPhoto] = useState(null);
   const [groupPhotoPreview, setGroupPhotoPreview] = useState("");
   const [loading, setLoading] = useState(true);
@@ -28,6 +34,11 @@ const PresidentSiteConfig = () => {
       const res = await siteConfigAPI.get();
       const config = res.data.data;
       setSlogan(config.slogan || "");
+      setContactPhone(config.contactPhone || "");
+      setPhoneIsCustom(Boolean(config.contactPhoneConfigured));
+      setContactEmail(config.contactEmail || "contact@mail.jcisidimansour.cc");
+      setAdresse(config.adresse || "Sidi Mansour, Sfax");
+      setSiteWeb(config.siteWeb || "www.jcisidimansour.cc");
       setGroupPhotoPreview(config.groupPhoto || "");
     } catch (err) {
       setMessage({ type: "error", text: t("site_config.error_load") });
@@ -43,6 +54,10 @@ const PresidentSiteConfig = () => {
     try {
       const formData = new FormData();
       formData.append("slogan", slogan);
+      formData.append("contactPhone", phoneIsCustom ? contactPhone : "");
+      formData.append("contactEmail", contactEmail);
+      formData.append("adresse", adresse);
+      formData.append("siteWeb", siteWeb);
       if (groupPhoto) formData.append("groupPhoto", groupPhoto);
       await siteConfigAPI.update(formData);
       await refresh();
@@ -144,6 +159,65 @@ const PresidentSiteConfig = () => {
                 }}
                 className="block w-full text-sm text-surface-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
               />
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-primary-50/50 to-transparent border-b border-surface-100">
+              <div className="flex items-center gap-2">
+                <Phone className="w-5 h-5 text-primary-600" />
+                <CardTitle className="text-lg font-semibold text-surface-900">{t("site_config.contact_details")}</CardTitle>
+              </div>
+              <p className="text-sm text-surface-500">{t("site_config.contact_details_help")}</p>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="contact-phone">{t("site_config.phone")}</Label>
+                <Input
+                  id="contact-phone"
+                  type="tel"
+                  value={contactPhone}
+                  onChange={(e) => {
+                    setContactPhone(e.target.value);
+                    setPhoneIsCustom(true);
+                  }}
+                  placeholder={t("site_config.phone_placeholder")}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-email">{t("site_config.email")}</Label>
+                <Input
+                  id="contact-email"
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="contact@mail.jcisidimansour.cc"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-address">{t("site_config.address")}</Label>
+                <Input
+                  id="contact-address"
+                  type="text"
+                  value={adresse}
+                  onChange={(e) => setAdresse(e.target.value)}
+                  placeholder={t("site_config.address_placeholder")}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-website">{t("site_config.website")}</Label>
+                <Input
+                  id="contact-website"
+                  type="text"
+                  value={siteWeb}
+                  onChange={(e) => setSiteWeb(e.target.value)}
+                  placeholder="www.jcisidimansour.cc"
+                  required
+                />
+              </div>
             </CardContent>
           </Card>
 

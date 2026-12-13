@@ -11,8 +11,8 @@ const Footer = () => {
         <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <img src="/images/logo-jci.png" alt={jci.nom} className="h-16 w-auto rounded-xl shadow-soft dark:hidden" />
-              <img src="/images/logo-jci-white.png" alt={jci.nom} className="h-16 w-auto rounded-xl shadow-soft hidden dark:block" />
+              <img src="/images/logo-jci.png" alt={t("alt.jci_logo")} width="2253" height="2253" className="h-16 w-auto rounded-xl shadow-soft dark:hidden" />
+              <img src="/images/logo-jci-white.png" alt={t("alt.jci_logo")} width="500" height="500" className="h-16 w-auto rounded-xl shadow-soft hidden dark:block" />
               <div>
                 <h3 className="text-lg font-bold font-display text-surface-900 dark:text-gray-100">{jci.nom}</h3>
                 <p className="text-xs text-primary-600 dark:text-primary-400">{t('home.hero_description').split(' - ')[0] || t('footer.jci_tagline')}</p>
@@ -57,8 +57,7 @@ const Footer = () => {
       </div>
       <div className="border-t border-white/30 dark:border-gray-800/30 backdrop-blur-xl bg-white/20 dark:bg-gray-900/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs text-surface-500 dark:text-gray-400">&copy; {new Date().getFullYear()} JCI Sidi Mansour. {t('footer.droits')}</p>
-          <p className="text-xs text-surface-400 dark:text-gray-500">{t('footer.developpe')}</p>
+          <p className="text-xs text-surface-500 dark:text-gray-400">{t('footer.copyright', { year: new Date().getFullYear() })}</p>
         </div>
       </div>
     </footer>

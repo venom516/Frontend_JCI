@@ -117,20 +117,30 @@ const AdminDashboard = () => {
     fetchMembres();
   });
 
-  const handlePhotoChange = (e, isEdit = false) => {
-    const file = e.target.files[0];
+  const handlePhotoChange = async (e, isEdit = false) => {
+    const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
+
+    try {
+      const photo = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === "string"
+          ? resolve(reader.result)
+          : reject(new Error("Impossible de lire la photo du membre"));
+        reader.onerror = () => reject(reader.error || new Error("Impossible de lire la photo du membre"));
+        reader.readAsDataURL(file);
+      });
       if (isEdit) {
-        setEditForm(prev => ({ ...prev, photo: reader.result }));
-        setPhotoPreview(reader.result);
+        setEditForm(prev => ({ ...prev, photo }));
+        setPhotoPreview(photo);
       } else {
-        setAddForm(prev => ({ ...prev, photo: reader.result }));
-        setAddPhotoPreview(reader.result);
+        setAddForm(prev => ({ ...prev, photo }));
+        setAddPhotoPreview(photo);
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (error) {
+      console.error("Erreur lors de la lecture de la photo du membre:", error);
+      toast.error(t("profile.erreur_image"));
+    }
   };
 
   const handleValidate = withProcessing(async (id, action) => {

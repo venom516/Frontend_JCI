@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { SiteConfigProvider } from "./contexts/SiteConfigContext";
@@ -12,41 +12,43 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import LoadingScreen from "./components/common/LoadingScreen";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import { useI18n } from "./contexts/I18nContext";
+import SeoManager from "./components/SeoManager";
 
-import Home from "./pages/Home";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import ForgotPassword from "./components/auth/ForgotPassword";
-import AboutPage from "./pages/AboutPage";
-import ActualitesPage from "./pages/ActualitesPage";
-import ContactPage from "./pages/ContactPage";
-import NewsDetailPage from "./pages/NewsDetailPage";
-import VerificationPage from "./pages/VerificationPage";
-import DashboardPage from "./pages/DashboardPage";
-import ProfilePage from "./pages/ProfilePage";
-import TasksPage from "./pages/TasksPage";
-import MediaTasksPage from "./pages/MediaTasksPage";
-import EventsPage from "./pages/EventsPage";
-import MembresPage from "./pages/MembresPage";
-
-import PublicationsPage from "./pages/PublicationsPage";
-import DocumentsPage from "./pages/DocumentsPage";
-import NewsManagementPage from "./pages/NewsManagementPage";
-import CalendarPage from "./pages/CalendarPage";
-import MediaCalendarPage from "./pages/MediaCalendarPage";
-import PresidentCalendarPage from "./pages/PresidentCalendarPage";
-import GeneralCalendarPage from "./pages/GeneralCalendarPage";
-import PresidentMediaCalendarPage from "./pages/PresidentMediaCalendarPage";
-import AdminDashboard from "./pages/AdminDashboard";
-import MembreDashboard from "./pages/MembreDashboard";
-import SGDashboard from "./pages/SGDashboard";
-import PresidentValidations from "./pages/PresidentValidations";
-import EntretiensPage from "./pages/EntretiensPage";
-import PresidentContacts from "./pages/PresidentContacts";
-import PresidentSiteConfig from "./pages/PresidentSiteConfig";
-import PresidentLink from "./pages/PresidentLink";
-import MemberLink from "./pages/MemberLink";
-import TasksEventsPage from "./pages/TasksEventsPage";
+const Home = lazy(() => import("./pages/Home"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const ForgotPassword = lazy(() => import("./components/auth/ForgotPassword"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ActualitesPage = lazy(() => import("./pages/ActualitesPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const NewsDetailPage = lazy(() => import("./pages/NewsDetailPage"));
+const VerificationPage = lazy(() => import("./pages/VerificationPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const TasksPage = lazy(() => import("./pages/TasksPage"));
+const MediaTasksPage = lazy(() => import("./pages/MediaTasksPage"));
+const EventsPage = lazy(() => import("./pages/EventsPage"));
+const MembresPage = lazy(() => import("./pages/MembresPage"));
+const PublicationsPage = lazy(() => import("./pages/PublicationsPage"));
+const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
+const NewsManagementPage = lazy(() => import("./pages/NewsManagementPage"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const MediaCalendarPage = lazy(() => import("./pages/MediaCalendarPage"));
+const PresidentCalendarPage = lazy(() => import("./pages/PresidentCalendarPage"));
+const GeneralCalendarPage = lazy(() => import("./pages/GeneralCalendarPage"));
+const PresidentMediaCalendarPage = lazy(() => import("./pages/PresidentMediaCalendarPage"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const MembreDashboard = lazy(() => import("./pages/MembreDashboard"));
+const SGDashboard = lazy(() => import("./pages/SGDashboard"));
+const PresidentValidations = lazy(() => import("./pages/PresidentValidations"));
+const EntretiensPage = lazy(() => import("./pages/EntretiensPage"));
+const PresidentContacts = lazy(() => import("./pages/PresidentContacts"));
+const PresidentSiteConfig = lazy(() => import("./pages/PresidentSiteConfig"));
+const PresidentLink = lazy(() => import("./pages/PresidentLink"));
+const MemberLink = lazy(() => import("./pages/MemberLink"));
+const TasksEventsPage = lazy(() => import("./pages/TasksEventsPage"));
+const HomeContentManagement = lazy(() => import("./pages/HomeContentManagement"));
+const RewardsPage = lazy(() => import("./pages/RewardsPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +70,7 @@ function AppRoutes() {
   if (loading) return <LoadingScreen text={t("common.chargement_app")} />;
 
   return (
+    <Suspense fallback={<LoadingScreen text={t("common.chargement_app")} />}>
     <Routes>
       {/* Publiques (accessibles sans auth) */}
       <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicLayout><Home /></PublicLayout>} />
@@ -77,8 +80,10 @@ function AppRoutes() {
       <Route path="/forgot-password" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicLayout><ForgotPassword /></PublicLayout>} />
       <Route path="/verify-email" element={<PublicLayout><VerificationPage /></PublicLayout>} />
       <Route path="/about" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicLayout><AboutPage /></PublicLayout>} />
+      <Route path="/a-propos" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicLayout><AboutPage /></PublicLayout>} />
       <Route path="/contact" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicLayout><ContactPage /></PublicLayout>} />
       <Route path="/actualites" element={<PublicLayout><ActualitesPage /></PublicLayout>} />
+      <Route path="/recompenses" element={<PublicLayout><RewardsPage /></PublicLayout>} />
       <Route path="/news/:id" element={<PublicLayout><NewsDetailPage /></PublicLayout>} />
       <Route path="/auth/president-link" element={<PresidentLink />} />
       <Route path="/auth/member-link" element={<MemberLink />} />
@@ -106,6 +111,7 @@ function AppRoutes() {
       <Route path="/calendar/general" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><GeneralCalendarPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/calendar/president/media" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentMediaCalendarPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/validations" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentValidations /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/president/home-content" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><HomeContentManagement /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/entretiens" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><EntretiensPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/contacts" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentContacts /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/config" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentSiteConfig /></ProtectedLayout></ProtectedRoute>} />
@@ -114,6 +120,7 @@ function AppRoutes() {
       <Route path="/dashboard/senateur" element={<ProtectedRoute roles={["Sénateur"]}><ProtectedLayout><MembreDashboard /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/dashboard/ppi" element={<ProtectedRoute roles={["PPI"]}><ProtectedLayout><MembreDashboard /></ProtectedLayout></ProtectedRoute>} />
     </Routes>
+    </Suspense>
   );
 }
 
@@ -126,6 +133,7 @@ function App() {
             <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
               <TooltipProvider>
                 <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                  <SeoManager />
                   <AppRoutes />
                   <Toaster />
                 </Router>

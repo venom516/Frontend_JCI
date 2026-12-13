@@ -19,9 +19,15 @@ const ActualitesPage = () => {
 
   const fetchNews = useCallback(async () => {
     try {
-      const response = await newsAPI.getPublic({ limit: 100 });
-      const data = response.data?.data || response.data || [];
-      setNews(Array.isArray(data) ? data : []);
+      const firstPage = await newsAPI.getPublic({ page: 1, limit: 100 });
+      const totalPages = Math.max(1, Number(firstPage.data?.totalPages) || 1);
+      const remainingPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) =>
+          newsAPI.getPublic({ page: index + 2, limit: 100 })
+        )
+      );
+      const pages = [firstPage, ...remainingPages];
+      setNews(pages.flatMap((page) => page.data?.data || []));
     } catch (err) {
       toast.error(err.message || t("home.erreur_chargement"));
       setError(err.message);

@@ -489,9 +489,24 @@ const filteredMembres = membres.filter(m => {
                     <Plus className="h-6 w-6 text-white" />
                   </div>
                 </div>
-                <input type="file" id="membre-photo-input" className="hidden" accept="image/*" onChange={(e) => {
-                  const f = e.target.files?.[0]; if (!f) return;
-                  const r = new FileReader(); r.onload = (ev) => { setEditForm(p => ({ ...p, photo: ev.target.result })); setPhotoPreview(ev.target.result); }; r.readAsDataURL(f);
+                <input type="file" id="membre-photo-input" className="hidden" accept="image/*" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const photo = await new Promise((resolve, reject) => {
+                      const reader = new FileReader();
+                      reader.onload = () => typeof reader.result === "string"
+                        ? resolve(reader.result)
+                        : reject(new Error("Impossible de lire la photo du membre"));
+                      reader.onerror = () => reject(reader.error || new Error("Impossible de lire la photo du membre"));
+                      reader.readAsDataURL(file);
+                    });
+                    setEditForm((current) => ({ ...current, photo }));
+                    setPhotoPreview(photo);
+                  } catch (error) {
+                    console.error("Erreur lors de la lecture de la photo du membre:", error);
+                    toast.error(t("profile.erreur_image"));
+                  }
                 }} />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

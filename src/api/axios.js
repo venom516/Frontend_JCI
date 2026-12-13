@@ -287,6 +287,21 @@ update: (data) => axiosInstance.put("/site-config", data),
   removeGroupPhoto: () => axiosInstance.delete("/site-config/group-photo"),
 };
 
+export const homeContentAPI = {
+getRewards: () => axiosInstance.get("/home-content/rewards"),
+createReward: (data) => axiosInstance.post("/home-content/rewards", data),
+updateReward: (id, data) => axiosInstance.put(`/home-content/rewards/${id}`, data),
+deleteReward: (id) => axiosInstance.delete(`/home-content/rewards/${id}`),
+getPartners: () => axiosInstance.get("/home-content/partners"),
+createPartner: (data) => axiosInstance.post("/home-content/partners", data, {
+  headers: { "Content-Type": undefined },
+}),
+updatePartner: (id, data) => axiosInstance.put(`/home-content/partners/${id}`, data, {
+  headers: { "Content-Type": undefined },
+}),
+deletePartner: (id) => axiosInstance.delete(`/home-content/partners/${id}`),
+};
+
 export const calendarAPI = {
   getGeneral: (params) => axiosInstance.get("/calendar/general", { params }),
   createGeneral: (data) => axiosInstance.post("/calendar/general", data),

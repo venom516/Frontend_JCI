@@ -7,6 +7,21 @@
 }
 
 @layer utilities {
+  .partners-carousel {
+    direction: ltr;
+  }
+  .partners-carousel-track {
+    animation: partners-marquee 40s linear infinite;
+    will-change: transform;
+  }
+  @keyframes partners-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
   .page-container {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6;
   }

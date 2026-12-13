@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /contact
+Allow: /actualites
+Allow: /recompenses
+Allow: /news/
+Allow: /login
+Allow: /register
+Allow: /forgot-password
+Allow: /verify-email
+
+Sitemap: https://www.jcisidimansour.cc/sitemap.xml
