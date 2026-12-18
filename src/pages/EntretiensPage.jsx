@@ -247,7 +247,7 @@ const [confirmAction, setConfirmAction] = useState(null);
           <p className="text-muted-foreground">{t("entretiens.sous_titre")}</p>
         </Card>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4 mb-6 animate-in fade-in duration-300">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4 mb-6 animate-in fade-in duration-300">
           <StatBadge label={t("common.total")} value={stats.total} color="primary" />
           <StatBadge label={t("entretiens.planifies")} value={stats.planifies} color="info" />
           <StatBadge label={t("entretiens.en_cours")} value={stats.enCours} color="warning" />

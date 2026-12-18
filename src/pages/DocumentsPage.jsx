@@ -667,11 +667,12 @@ setLoading(true);
                       </div>
                     </div>
                     </div>
-                    <div className="flex flex-wrap gap-2 shrink-0">
+                    <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-wrap">
                       <Button
                         size="sm"
                         disabled={processing}
                         onClick={function () { handleDownload(doc._id, doc.fichierNom); }}
+                        className="w-full min-w-0 sm:w-auto"
                       >
                         <Download className="w-4 h-4 mr-1" />
                         {t("common.telecharger")}
@@ -682,7 +683,7 @@ setLoading(true);
                           size="sm"
                           disabled={processing}
                           onClick={function () { handleSoumettre(doc._id); }}
-                          className="bg-amber-600 hover:bg-amber-700 text-white"
+                          className="w-full min-w-0 bg-amber-600 text-white hover:bg-amber-700 sm:w-auto"
                         >
                           {t("documents.soumettre")}
                         </Button>
@@ -694,7 +695,7 @@ setLoading(true);
                             size="sm"
                             disabled={processing}
                             onClick={function () { handleApprove(doc._id); }}
-                            className="bg-emerald-600 hover:bg-emerald-700"
+                            className="w-full min-w-0 bg-emerald-600 hover:bg-emerald-700 sm:w-auto"
                           >
                             <Check className="w-4 h-4 mr-1" />
                             {t("documents.approuve")}
@@ -704,6 +705,7 @@ setLoading(true);
                             variant="destructive"
                             disabled={processing}
                             onClick={function () { handleRejeter(doc._id); }}
+                            className="w-full min-w-0 sm:w-auto"
                           >
                             {t("documents.rejeter")}
                           </Button>
@@ -715,7 +717,7 @@ setLoading(true);
                           size="sm"
                           disabled={processing}
                           onClick={function () { handleArchive(doc._id); }}
-                          className="bg-cyan-600 hover:bg-cyan-700"
+                          className="w-full min-w-0 bg-cyan-600 hover:bg-cyan-700 sm:w-auto"
                         >
                           <Archive className="w-4 h-4 mr-1" />
                           {t("documents.archive")}
@@ -729,7 +731,7 @@ setLoading(true);
                           size="sm"
                           disabled={processing}
                           onClick={function () { handleEdit(doc); }}
-                          className="bg-amber-600 hover:bg-amber-700"
+                          className="w-full min-w-0 bg-amber-600 hover:bg-amber-700 sm:w-auto"
                         >
                           <Pencil className="w-4 h-4 mr-1" />
                           {t("common.modifier")}
@@ -743,6 +745,7 @@ setLoading(true);
                           variant="destructive"
                           disabled={processing}
                           onClick={function () { handleDelete(doc._id); }}
+                          className="w-full min-w-0 sm:w-auto"
                         >
                           <Trash2 className="w-4 h-4 mr-1" />
                           {t("common.supprimer")}

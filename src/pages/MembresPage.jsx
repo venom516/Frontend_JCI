@@ -302,7 +302,7 @@ const filteredMembres = membres.filter(m => {
         </div>
       </div>
 
-      <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3 md:grid-cols-4">
         {statCards.map((s) => {
           const Icon = s.icon;
           return (
@@ -323,7 +323,7 @@ const filteredMembres = membres.filter(m => {
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4 items-center">
-            <div className="relative flex-1 min-w-[200px]">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input type="text" placeholder={t("members.rechercher")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
             </div>
@@ -457,13 +457,13 @@ const filteredMembres = membres.filter(m => {
                 <Badge variant={getStatusBadge(getStatutAffiche(selectedMembre))}>{getStatusLabel(getStatutAffiche(selectedMembre))}</Badge>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div><span className="font-semibold text-muted-foreground">{t("members.email")}</span><p>{selectedMembre.email}</p></div>
-              <div><span className="font-semibold text-muted-foreground">{t("members.telephone")}</span><p>{selectedMembre.telephone || t("common.non_renseigne")}</p></div>
-              <div><span className="font-semibold text-muted-foreground">{t("members.adresse")}</span><p>{selectedMembre.adresse || t("common.non_renseigne")}</p></div>
-              <div><span className="font-semibold text-muted-foreground">{t("members.profession")}</span><p>{getSituationLabel(selectedMembre.situationProfessionnelle) || t("common.non_renseigne")}</p></div>
-              <div><span className="font-semibold text-muted-foreground">{t("members.date_naissance")}</span><p>{selectedMembre.dateNaissance ? formatDate(selectedMembre.dateNaissance) : t("common.non_renseigne")}</p></div>
-              <div><span className="font-semibold text-muted-foreground">{t("members.inscrit_le")}</span><p>{formatDate(selectedMembre.createdAt)}</p></div>
+            <div className="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2 sm:gap-4">
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.email")}</span><p className="break-all">{selectedMembre.email}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.telephone")}</span><p className="break-words">{selectedMembre.telephone || t("common.non_renseigne")}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.adresse")}</span><p className="break-words">{selectedMembre.adresse || t("common.non_renseigne")}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.profession")}</span><p className="break-words">{getSituationLabel(selectedMembre.situationProfessionnelle) || t("common.non_renseigne")}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.date_naissance")}</span><p>{selectedMembre.dateNaissance ? formatDate(selectedMembre.dateNaissance) : t("common.non_renseigne")}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.inscrit_le")}</span><p>{formatDate(selectedMembre.createdAt)}</p></div>
             </div>
           </DialogContent>
         )}

@@ -160,7 +160,7 @@ export default function HomeContentManagement() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto min-w-0 max-w-5xl space-y-6 px-3 pb-4 pt-6 sm:px-4 md:px-6 md:pt-8">
       <div>
         <h1 className="text-2xl font-bold text-surface-900 dark:text-white">{t("home.manage_content")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("home.manage_content_subtitle")}</p>
@@ -176,7 +176,7 @@ export default function HomeContentManagement() {
       </div>
 
       {activeTab === "rewards" ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <Card>
             <CardHeader>
               <CardTitle>{editingReward ? t("home.edit_reward") : t("home.add_reward")}</CardTitle>
@@ -185,7 +185,7 @@ export default function HomeContentManagement() {
               <form onSubmit={submitReward} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="reward-name">{t("home.reward_name")}</Label>
-                  <Input id="reward-name" value={rewardForm.nom} maxLength={160} required onChange={(event) => setRewardForm({ ...rewardForm, nom: event.target.value })} />
+                  <Input id="reward-name" className="w-full min-w-0 max-w-full" value={rewardForm.nom} maxLength={160} required onChange={(event) => setRewardForm({ ...rewardForm, nom: event.target.value })} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reward-action">{t("home.reward_action")}</Label>
@@ -193,7 +193,7 @@ export default function HomeContentManagement() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reward-year">{t("home.reward_year")}</Label>
-                  <Input id="reward-year" type="number" min="1900" max={new Date().getFullYear()} value={rewardForm.annee} required onChange={(event) => setRewardForm({ ...rewardForm, annee: event.target.value })} />
+                  <Input id="reward-year" className="w-full min-w-0 max-w-full" type="number" min="1900" max={new Date().getFullYear()} value={rewardForm.annee} required onChange={(event) => setRewardForm({ ...rewardForm, annee: event.target.value })} />
                 </div>
                 <div className="flex gap-2">
                   <Button type="submit" disabled={saving}><Plus className="me-2 h-4 w-4" />{saving ? t("site_config.saving") : t("home.save_content")}</Button>
@@ -205,7 +205,7 @@ export default function HomeContentManagement() {
           <div className="space-y-3">
             {rewards.length === 0 ? <Card className="p-8 text-center text-muted-foreground">{t("home.no_rewards")}</Card> : rewards.map((reward) => (
               <Card key={reward._id}>
-                <CardContent className="flex items-start justify-between gap-4 p-4">
+                <CardContent className="flex min-w-0 flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:gap-4">
                   <div className="min-w-0">
                     <h2 className="font-semibold">{reward.nom} <span className="text-sm text-muted-foreground">({reward.annee})</span></h2>
                     <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{reward.action}</p>
@@ -220,7 +220,7 @@ export default function HomeContentManagement() {
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <Card>
             <CardHeader>
               <CardTitle>{editingPartner ? t("home.edit_partner") : t("home.add_partner")}</CardTitle>
@@ -229,11 +229,11 @@ export default function HomeContentManagement() {
               <form onSubmit={submitPartner} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="partner-name">{t("home.partner_name")}</Label>
-                  <Input id="partner-name" value={partnerName} maxLength={160} required onChange={(event) => setPartnerName(event.target.value)} />
+                  <Input id="partner-name" className="w-full min-w-0 max-w-full" value={partnerName} maxLength={160} required onChange={(event) => setPartnerName(event.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="partner-logo">{t("home.partner_logo")}</Label>
-                  <Input id="partner-logo" type="file" accept="image/*" onChange={handlePartnerLogoChange} />
+                  <Input id="partner-logo" className="w-full min-w-0 max-w-full" type="file" accept="image/*" onChange={handlePartnerLogoChange} />
                 </div>
                 {partnerPreview && <img src={partnerPreview} alt={partnerName} className="w-full rounded-xl bg-surface-50 object-contain p-3" />}
                 <div className="flex gap-2">
@@ -246,7 +246,7 @@ export default function HomeContentManagement() {
           <div className="space-y-3">
             {partners.length === 0 ? <Card className="p-8 text-center text-muted-foreground">{t("home.no_partners")}</Card> : partners.map((partner) => (
               <Card key={partner._id}>
-                <CardContent className="flex items-center justify-between gap-4 p-4">
+                <CardContent className="flex min-w-0 items-center justify-between gap-2 p-4 sm:gap-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <img src={resolveImage(partner.logo)} alt={partner.nom} className="h-14 w-20 shrink-0 rounded-lg bg-surface-50 object-contain p-2" />
                     <span className="truncate font-medium">{partner.nom}</span>

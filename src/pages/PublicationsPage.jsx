@@ -253,7 +253,7 @@ var PublicationsPage = function () {
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
             {[
               { label: t("publications.stat_total"), value: stats.total, color: "text-primary-600" },
               { label: t("publications.stat_creees"), value: stats.cr\u00e9es, color: "text-amber-600" },

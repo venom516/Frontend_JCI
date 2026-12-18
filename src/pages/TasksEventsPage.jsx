@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Badge } from "../components/ui/badge";
 import { ChevronLeft, ChevronRight, CalendarDays, Calendar, CheckCircle, Clock, ListTodo, Target, Zap, BookOpen, Megaphone, Users, Building, AlertCircle } from "lucide-react";
 import toast from "react-hot-toast";
+import useIsMobile from "../hooks/useIsMobile";
 
 const weekDays = ["calendar.lun", "calendar.mar", "calendar.mer", "calendar.jeu", "calendar.ven", "calendar.sam", "calendar.dim"];
 
@@ -14,6 +15,7 @@ const monthNames = ["calendar.mois_janvier", "calendar.mois_fevrier", "calendar.
 
 const TasksEventsPage = () => {
   const { t, formatDate, translateStatus } = useI18n();
+  const isMobile = useIsMobile();
   const [tasks, setTasks] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,6 +23,13 @@ const TasksEventsPage = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
   const [taskFilter, setTaskFilter] = useState("");
+  const [view, setView] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month"
+  );
+
+  useEffect(() => {
+    setView(isMobile ? "agenda" : "month");
+  }, [isMobile]);
 
   useEffect(() => {
     fetchData();
@@ -105,6 +114,17 @@ const TasksEventsPage = () => {
       })
     : tasks;
 
+  const monthItems = [
+    ...events.map((item) => ({ ...item, calendarDate: item.date })),
+    ...filteredTasks.map((item) => ({ ...item, calendarDate: item.deadline })),
+  ]
+    .filter((item) => {
+      if (!item.calendarDate) return false;
+      const date = new Date(item.calendarDate);
+      return date.getFullYear() === currentMonth.getFullYear() && date.getMonth() === currentMonth.getMonth();
+    })
+    .sort((a, b) => new Date(a.calendarDate) - new Date(b.calendarDate));
+
   if (loading) return (
     <div className="min-h-screen bg-surface-50/80">
       <div className="page-container">
@@ -133,7 +153,7 @@ const TasksEventsPage = () => {
         </Card>
 
         <Card className="p-4 md:p-6">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Button onClick={() => changeMonth(-1)} variant="ghost" size="icon">
               <ChevronLeft className="w-5 h-5 text-surface-500" />
             </Button>
@@ -143,13 +163,43 @@ const TasksEventsPage = () => {
             <Button onClick={() => changeMonth(1)} variant="ghost" size="icon">
               <ChevronRight className="w-5 h-5 text-surface-500" />
             </Button>
+            <div className="flex w-full gap-2 sm:w-auto">
+              <Button className="flex-1 sm:flex-none" size="sm" variant={view === "agenda" ? "default" : "outline"} onClick={() => setView("agenda")}>{t("calendar.agenda")}</Button>
+              <Button className="flex-1 sm:flex-none" size="sm" variant={view === "month" ? "default" : "outline"} onClick={() => setView("month")}>{t("calendar.mois")}</Button>
+            </div>
           </div>
         </Card>
 
-        <Card className="overflow-hidden shadow-soft-lg">
+        {view === "agenda" ? (
+          <Card className="min-w-0 divide-y divide-surface-200 overflow-hidden shadow-soft-lg">
+            {monthItems.length === 0 ? (
+              <p className="p-6 text-center text-sm text-surface-500">{t("calendar.aucune_tache")}</p>
+            ) : monthItems.map((item, index) => {
+              const badge = getItemBadge(item);
+              const Icon = badge.icon;
+              return (
+                <button
+                  key={`${item._id || item.id || item.calendarDate}-${index}`}
+                  type="button"
+                  onClick={() => handleDateClick(new Date(item.calendarDate))}
+                  className="flex w-full min-w-0 items-start gap-3 p-3 text-left transition-colors hover:bg-surface-50"
+                >
+                  <span className="w-12 shrink-0 text-xs font-semibold text-surface-500">
+                    {formatDate(item.calendarDate, { day: "numeric", month: "short" })}
+                  </span>
+                  <span className="min-w-0 flex-1 break-words text-sm font-medium text-surface-900">
+                    {item.titre || item.title || t("common.sans_titre")}
+                  </span>
+                  <Icon className="h-4 w-4 shrink-0 text-primary-600" />
+                </button>
+              );
+            })}
+          </Card>
+        ) : (
+        <Card className="min-w-0 overflow-hidden shadow-soft-lg">
           <div className="grid grid-cols-7 bg-gradient-to-r from-primary-600 to-primary-500 text-white">
             {weekDays.map((day) => (
-              <div key={day} className="p-3 text-center font-semibold text-sm tracking-wide">
+              <div key={day} className="px-1 py-2 text-center font-semibold text-[10px] sm:px-2 sm:text-xs md:p-3 md:text-sm tracking-wide">
                 {t(day)}
               </div>
             ))}
@@ -166,7 +216,7 @@ const TasksEventsPage = () => {
                   <div
                     key={index}
                     onClick={() => handleDateClick(day.date)}
-                    className={"min-h-[100px] p-1.5 border border-surface-200/50 cursor-pointer transition-all duration-200 hover:bg-primary-50/60 " + (isSelected ? "bg-primary-50 ring-2 ring-primary-300 z-10 " : "") + (day.isCurrentMonth ? "bg-white dark:bg-gray-800 " : "bg-surface-50/50 text-surface-400")}
+                    className={"min-h-[64px] p-1 border border-surface-200/50 cursor-pointer transition-all duration-200 hover:bg-primary-50/60 sm:min-h-[82px] sm:p-1.5 md:min-h-[100px] " + (isSelected ? "bg-primary-50 ring-2 ring-primary-300 z-10 " : "") + (day.isCurrentMonth ? "bg-white dark:bg-gray-800 " : "bg-surface-50/50 text-surface-400")}
                   >
                     <div className="flex justify-between items-start mb-1 px-0.5">
                       <span className={"text-xs font-semibold w-6 h-6 flex items-center justify-center " + (isToday ? "bg-primary-600 text-white rounded-full shadow-soft" : "")}>
@@ -197,6 +247,7 @@ const TasksEventsPage = () => {
             })()}
           </div>
         </Card>
+        )}
 
         {selectedDate && selectedItems.length > 0 && (
           <Card className="p-4 md:p-6 animate-slide-up">

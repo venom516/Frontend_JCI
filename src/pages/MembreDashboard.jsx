@@ -101,7 +101,7 @@ const MembreDashboard = () => {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <StatCard
             icon={<ClipboardList className="w-6 h-6" />}
             label={t("dashboard.mes_taches")}

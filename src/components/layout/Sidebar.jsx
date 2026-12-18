@@ -617,7 +617,7 @@ const Sidebar = () => {
                   <p className="text-surface-700 dark:text-gray-300">{detailItem.description}</p>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {detailItem._itemType === 'event' ? (
                   <>
                     <div>

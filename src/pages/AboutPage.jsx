@@ -77,25 +77,25 @@ const AboutPage = () => {
                 </div>
 
                 <div className=" font-sans">
-                  <div className="flex mt-6 m-2 gap-3 place-content-center">
-                    <div className="flex items-start gap-2">
+                  <div className="md:flex sm:flow-row mt-6 m-2 gap-3 place-content-center">
+                    <div className="flex items-start gap-2 mb-2">
                       <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
                       <a href={`mailto:${contactEmail}`} className="break-all text-white/90 transition-colors hover:text-white">{contactEmail}</a>
                     </div>
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 mb-2">
                       <Phone className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
                       <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="text-white/90 transition-colors hover:text-white">{contactPhone}</a>
                     </div>
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 mb-2">
                       <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
                       <span className="text-white/90">{siteConfig.adresse || "Sidi Mansour, Sfax"}</span>
                     </div>
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 mb-2">
                       <Globe className="mt-0.5 h-5 w-5 flex-shrink-0 text-white/80" />
                       <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="break-all text-white/90 transition-colors hover:text-white">{website}</a>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center gap-8 mt-6">
+                  <div className="flex items-center justify-center gap-8 mt-4">
                     <a href={jci.facebook} target="_blank" rel="noopener noreferrer" aria-label={t("contact.facebook_info")} className="text-white/80 transition-colors hover:text-white">
                       <IconFacebook className="h-7 w-7" />
                     </a>

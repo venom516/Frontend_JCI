@@ -63,8 +63,8 @@ export default function LoginPage() {
 
   return (
     <div className="bg-gradient-to-br from-primary-600 via-primary-700 to-primary-950">
-      <div className="flex min-h-[calc(100vh-64px)]">
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+      <div className="flex min-h-[calc(100dvh-64px)]">
+        <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center">
             <img src="/images/logo-jci-white.png" alt={jci.nom} className="h-24 w-auto mx-auto mb-4" />

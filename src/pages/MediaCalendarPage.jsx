@@ -6,6 +6,7 @@ import { taskAPI } from "../api/axios";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
+import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import frLocale from "@fullcalendar/core/locales/fr";
 import { Skeleton } from "../components/ui/skeleton";
@@ -15,9 +16,11 @@ import { Badge } from "../components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { AlertTriangle, CalendarDays, User, X, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import useIsMobile from "../hooks/useIsMobile";
 
 const MediaCalendarPage = () => {
   const { t, formatDate } = useI18n();
+  const isMobile = useIsMobile();
   const { user, isPresident, isMedia } = useAuth();
   const calendarRef = useRef(null);
   const [events, setEvents] = useState([]);
@@ -31,6 +34,12 @@ const MediaCalendarPage = () => {
   useEffect(() => {
     fetchEvents();
   }, []);
+
+  useEffect(() => {
+    const api = calendarRef.current?.getApi();
+    const desiredView = isMobile ? "listMonth" : "dayGridMonth";
+    if (api && api.view.type !== desiredView) api.changeView(desiredView);
+  }, [isMobile]);
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -183,14 +192,15 @@ const MediaCalendarPage = () => {
           ) : (
             <FullCalendar
               ref={calendarRef}
-              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
               headerToolbar={{
-                left: 'prev,next today',
+                left: isMobile ? 'prev,next' : 'prev,next today',
                 center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                right: isMobile ? 'listMonth,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay'
               }}
               locale={frLocale}
-              initialView="dayGridMonth"
+              initialView={isMobile ? "listMonth" : "dayGridMonth"}
+              className="mobile-agenda-calendar"
               events={events}
               eventClick={handleEventClick}
               selectable={true}

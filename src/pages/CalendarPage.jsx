@@ -8,17 +8,25 @@ import { Card } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { ChevronLeft, ChevronRight, CalendarDays, Calendar, CheckCircle, DollarSign, ClipboardList } from "lucide-react";
 import toast from "react-hot-toast";
+import useIsMobile from "../hooks/useIsMobile";
 
 const CalendarPage = () => {
   const { user } = useAuth();
   const { t, formatDate } = useI18n();
+  const isMobile = useIsMobile();
   const [events, setEvents] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedEvents, setSelectedEvents] = useState([]);
-  const [view, setView] = useState("month");
+  const [view, setView] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month"
+  );
+
+  useEffect(() => {
+    setView(isMobile ? "agenda" : "month");
+  }, [isMobile]);
 
   useEffect(() => {
     fetchData();
@@ -106,6 +114,15 @@ const CalendarPage = () => {
   );
 
   const days = getDaysInMonth(currentMonth);
+  const monthItems = [
+    ...events.map((item) => ({ ...item, calendarDate: item.date })),
+    ...tasks.map((item) => ({ ...item, calendarDate: item.deadline })),
+  ]
+    .filter((item) => {
+      const date = new Date(item.calendarDate);
+      return date.getFullYear() === currentMonth.getFullYear() && date.getMonth() === currentMonth.getMonth();
+    })
+    .sort((a, b) => new Date(a.calendarDate) - new Date(b.calendarDate));
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -115,15 +132,15 @@ const CalendarPage = () => {
             <h1 className="text-3xl font-bold text-foreground">{t('calendar.titre')}</h1>
             <p className="text-muted-foreground">{t('calendar.sous_titre')}</p>
           </div>
-          <div className="flex gap-2">
-            {["month", "week", "day"].map((v) => (
+          <div className="flex flex-wrap gap-2">
+            {(isMobile ? ["agenda", "month"] : ["month", "week", "day", "agenda"]).map((v) => (
               <Button
                 key={v}
                 onClick={() => setView(v)}
                 variant={view === v ? "default" : "ghost"}
                 size="sm"
               >
-                {v === "month" ? t('calendar.mois') : v === "week" ? t('calendar.semaine') : t('calendar.jour')}
+                {v === "agenda" ? t('calendar.agenda') : v === "month" ? t('calendar.mois') : v === "week" ? t('calendar.semaine') : t('calendar.jour')}
               </Button>
             ))}
           </div>
@@ -151,10 +168,32 @@ const CalendarPage = () => {
           </div>
         </Card>
 
-        <Card className="overflow-hidden shadow-soft-lg animate-scale-in">
+        {view === "agenda" ? (
+          <Card className="min-w-0 divide-y divide-border overflow-hidden shadow-soft-lg animate-scale-in">
+            {monthItems.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">{t('calendrier.aucune_tache')}</p>
+            ) : monthItems.map((item, index) => (
+              <button
+                key={`${item._id || item.id || item.calendarDate}-${index}`}
+                type="button"
+                onClick={() => handleDateClick(new Date(item.calendarDate))}
+                className="flex w-full min-w-0 items-start gap-3 p-3 text-left transition-colors hover:bg-muted/50"
+              >
+                <span className="w-12 shrink-0 text-xs font-semibold text-muted-foreground">
+                  {formatDate(item.calendarDate, { day: "numeric", month: "short" })}
+                </span>
+                <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">
+                  {item.titre || item.title || t('common.sans_titre')}
+                </span>
+                <CalendarDays className="h-4 w-4 shrink-0 text-primary-600" />
+              </button>
+            ))}
+          </Card>
+        ) : (
+        <Card className="min-w-0 overflow-hidden shadow-soft-lg animate-scale-in">
           <div className="grid grid-cols-7 bg-gradient-to-r from-primary-600 to-primary-500 text-white">
             {weekDays.map((day) => (
-              <div key={day} className="p-3 text-center font-semibold text-sm tracking-wide">
+              <div key={day} className="px-1 py-2 text-center font-semibold text-[10px] sm:px-2 sm:text-xs md:p-3 md:text-sm tracking-wide">
                 {day}
               </div>
             ))}
@@ -169,7 +208,7 @@ const CalendarPage = () => {
                 <div
                   key={index}
                   onClick={() => handleDateClick(day.date)}
-                  className={"min-h-[110px] p-2 border border-border/50 cursor-pointer transition-all duration-200 hover:bg-primary-50/50 " + (isSelected ? "bg-primary-50 ring-2 ring-primary-300 z-10 " : "") + (day.isCurrentMonth ? "bg-white dark:bg-gray-800 " : "bg-muted/30 text-muted-foreground")}
+                  className={"min-h-[64px] sm:min-h-[82px] md:min-h-[110px] p-1 sm:p-2 border border-border/50 cursor-pointer transition-all duration-200 hover:bg-primary-50/50 " + (isSelected ? "bg-primary-50 ring-2 ring-primary-300 z-10 " : "") + (day.isCurrentMonth ? "bg-white dark:bg-gray-800 " : "bg-muted/30 text-muted-foreground")}
                 >
                   <div className="flex justify-between items-start mb-1">
                     <span className={"text-sm font-semibold w-7 h-7 flex items-center justify-center " + (isToday ? "bg-primary-600 text-white rounded-full shadow-soft" : "")}>
@@ -203,6 +242,7 @@ const CalendarPage = () => {
             })}
           </div>
         </Card>
+        )}
 
         {selectedDate && selectedEvents.length > 0 && (
           <Card className="p-6 md:p-8 mt-8 animate-slide-up">

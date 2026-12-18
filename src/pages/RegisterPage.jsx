@@ -149,7 +149,7 @@ const RegisterPage = () => {
           }}
           onMouseLeave={() => setMousePos({ x: 0, y: 0 })}
         >
-          <div className="fixed text-center max-w-md animate-fade-in-up"
+          <div className="relative text-center max-w-md animate-fade-in-up"
             style={{
               transform: "perspective(800px) rotateY(" + (mousePos.x * 8) + "deg) rotateX(" + (mousePos.y * -8) + "deg)",
               transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
@@ -170,7 +170,7 @@ const RegisterPage = () => {
           <div className="w-full max-w-3xl animate-fade-in-up">
             <div className="text-center mb-10">
               <img src="/images/logo-jci-white.png" alt={jci.nom} className="h-24 w-auto mx-auto mb-6" />
-              <h1 className="text-4xl font-bold text-white drop-shadow-lg">{gt("register.titre")}</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold text-white drop-shadow-lg">{gt("register.titre")}</h1>
               <p className="text-white/70 mt-2">{gt("register.sous_titre")}</p>
             </div>
 

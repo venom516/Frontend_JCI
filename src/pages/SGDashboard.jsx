@@ -79,7 +79,7 @@ const SGDashboard = () => {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <StatCard icon={<FileText className="w-6 h-6" />} label={t("dashboard.documents_count")} value={stats?.documents || 0} color="primary" />
           <StatCard icon={<FileText className="w-6 h-6" />} label={t("dashboard.pv")} value={stats?.documentsPV || 0} color="emerald" />
           <StatCard icon={<BarChart3 className="w-6 h-6" />} label={t("dashboard.rapports")} value={stats?.documentsRapports || 0} color="amber" />
@@ -154,7 +154,7 @@ const SGDashboard = () => {
             <Zap className="w-6 h-6 text-accent-emerald" />
             <CardTitle className="section-title font-display text-xl font-bold text-surface-800">{t("dashboard.actions_rapides")}</CardTitle>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
             <Link to="/documents" className="group flex flex-col items-center gap-2 p-5 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white hover:shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300">
               <Upload className="w-7 h-7" />
               <span className="text-sm font-semibold">{t("dashboard.upload_document")}</span>

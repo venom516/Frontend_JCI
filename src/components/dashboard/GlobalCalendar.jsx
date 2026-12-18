@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
+import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import frLocale from "@fullcalendar/core/locales/fr";
 import arLocale from "@fullcalendar/core/locales/ar";
@@ -13,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CalendarDays, ClipboardList, Clock, Flag, MapPin, UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
+import useIsMobile from "../../hooks/useIsMobile";
 
 const PRIORITY_COLORS = {
   basse: "#10B981",
@@ -47,6 +49,8 @@ const fetchAllPages = async (fetchPage) => {
 
 export default function GlobalCalendar({ memberId }) {
   const { t, lang, formatDateTime, translateStatus } = useI18n();
+  const isMobile = useIsMobile();
+  const calendarRef = useRef(null);
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -107,6 +111,12 @@ export default function GlobalCalendar({ memberId }) {
     [items]
   );
 
+  useEffect(() => {
+    const api = calendarRef.current?.getApi();
+    const desiredView = isMobile ? "listMonth" : "dayGridMonth";
+    if (api && api.view.type !== desiredView) api.changeView(desiredView);
+  }, [isMobile]);
+
   const raw = selected?.raw || {};
   const isEvent = selected?.kind === "evenement";
   const fullName = (p) => (p ? `${p.prenom || ""} ${p.nom || ""}`.trim() : "");
@@ -147,11 +157,17 @@ export default function GlobalCalendar({ memberId }) {
             </p>
           ) : (
             <FullCalendar
-              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-              headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" }}
+              ref={calendarRef}
+              plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+              headerToolbar={{
+                left: isMobile ? "prev,next" : "prev,next today",
+                center: "title",
+                right: isMobile ? "listMonth,timeGridDay" : "dayGridMonth,timeGridWeek,timeGridDay",
+              }}
               locale={lang === "ar" ? arLocale : frLocale}
               direction={lang === "ar" ? "rtl" : "ltr"}
-              initialView="dayGridMonth"
+              initialView={isMobile ? "listMonth" : "dayGridMonth"}
+              className="mobile-agenda-calendar"
               events={filtered}
               eventClick={(info) => {
                 setSelected({ ...info.event.extendedProps, title: info.event.title, start: info.event.start });

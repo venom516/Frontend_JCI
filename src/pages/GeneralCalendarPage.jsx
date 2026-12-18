@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Badge } from "../components/ui/badge";
 import { Plus, Trash2, Pencil, X, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import toast from "react-hot-toast";
+import useIsMobile from "../hooks/useIsMobile";
 
 const TYPE_CONFIG = {
   event: { labelKey: "calendar.type_event", color: "#3b82f6" },
@@ -83,6 +84,7 @@ const debutDepuisClic = (start) => {
 
 export default function GeneralCalendarPage() {
   const { t } = useI18n();
+  const isMobile = useIsMobile();
   const calendarRef = useRef(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -93,7 +95,9 @@ export default function GeneralCalendarPage() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [currentView, setCurrentView] = useState("dayGridMonth");
+  const [currentView, setCurrentView] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? "listMonth" : "dayGridMonth"
+  );
   const [dateMin, setDateMin] = useState("");
   const [dateInitiale, setDateInitiale] = useState("");
   const [form, setForm] = useState({
@@ -102,6 +106,13 @@ export default function GeneralCalendarPage() {
   });
 
   useEffect(() => { fetchEvents(); }, []);
+
+  useEffect(() => {
+    const desiredView = isMobile ? "listMonth" : "dayGridMonth";
+    const api = calendarRef.current?.getApi();
+    if (api && api.view.type !== desiredView) api.changeView(desiredView);
+    setCurrentView(desiredView);
+  }, [isMobile]);
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -271,28 +282,28 @@ const openEdit = (event) => {
         </Button>
       </div>
 
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center gap-2 mb-4">
+      <Card className="min-w-0 overflow-hidden p-3 sm:p-4">
+        <div className="mb-4 grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" onClick={handlePrev}><ChevronLeft className="w-4 h-4" /></Button>
             <Button variant="outline" size="sm" onClick={handleToday}>{t("calendar.aujourdhui")}</Button>
             <Button variant="outline" size="icon" onClick={handleNext}><ChevronRight className="w-4 h-4" /></Button>
           </div>
 
-          <div className="flex items-center gap-1 ml-2">
+          <div className="flex flex-wrap items-center gap-1 sm:ml-2">
             <Button variant={currentView === "timeGridDay" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("timeGridDay")}>{t("calendar.jour")}</Button>
-            <Button variant={currentView === "timeGridWeek" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("timeGridWeek")}>{t("calendar.semaine")}</Button>
-            <Button variant={currentView === "dayGridMonth" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("dayGridMonth")}>{t("calendar.mois")}</Button>
+            {!isMobile && <Button variant={currentView === "timeGridWeek" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("timeGridWeek")}>{t("calendar.semaine")}</Button>}
+            {!isMobile && <Button variant={currentView === "dayGridMonth" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("dayGridMonth")}>{t("calendar.mois")}</Button>}
             <Button variant={currentView === "listMonth" ? "default" : "outline"} size="sm" onClick={() => handleViewChange("listMonth")}>{t("calendar.agenda")}</Button>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
-            <div className="relative">
+          <div className="grid min-w-0 grid-cols-1 gap-2 sm:ml-auto sm:flex sm:items-center">
+            <div className="relative min-w-0">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input className="w-48 pl-8 h-9" placeholder={t("common.rechercher") + "..."} value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input className="h-9 w-full pl-8 sm:w-48" placeholder={t("common.rechercher") + "..."} value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-36 h-9"><SelectValue placeholder={t("common.type")} /></SelectTrigger>
+              <SelectTrigger className="h-9 w-full sm:w-36"><SelectValue placeholder={t("common.type")} /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="">{t("common.tous")}</SelectItem>
                 {Object.entries(TYPE_CONFIG).map(([k, v]) => (
@@ -311,7 +322,7 @@ const openEdit = (event) => {
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
+          initialView={isMobile ? "listMonth" : "dayGridMonth"}
           headerToolbar={false}
           locales={[frLocale]}
           locale="fr"
@@ -352,15 +363,15 @@ const openEdit = (event) => {
               {selectedEvent.description && (
                 <div><Label>{t("common.description")}</Label><p className="text-sm mt-0.5">{selectedEvent.description}</p></div>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div><Label>{t("common.type")}</Label><p className="text-sm mt-0.5 font-medium">{t(TYPE_CONFIG[selectedEvent.type]?.labelKey) || selectedEvent.type}</p></div>
                 {selectedEvent.lieu && <div><Label>{t("common.lieu")}</Label><p className="text-sm mt-0.5">{selectedEvent.lieu}</p></div>}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div><Label>{t("common.date_debut")}</Label><p className="text-sm mt-0.5">{new Date(selectedEvent.startDate).toLocaleDateString("fr-FR", { dateStyle: "long" })} {new Date(selectedEvent.startDate).toLocaleTimeString("fr-FR", { timeStyle: "short" })}</p></div>
                 {selectedEvent.endDate && <div><Label>{t("common.date_fin")}</Label><p className="text-sm mt-0.5">{new Date(selectedEvent.endDate).toLocaleDateString("fr-FR", { dateStyle: "long" })} {new Date(selectedEvent.endDate).toLocaleTimeString("fr-FR", { timeStyle: "short" })}</p></div>}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {selectedEvent.status && (
                   <div><Label>{t("common.statut")}</Label><div className="mt-0.5"><Badge variant={statusBadgeVariant(selectedEvent.status)}>{selectedEvent.status}</Badge></div></div>
                 )}
@@ -391,7 +402,7 @@ const openEdit = (event) => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div><Label>{t("common.titre")} *</Label><Input value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required /></div>
             <div><Label>{t("common.description")}</Label><Textarea value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} /></div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label>{t("common.type")}</Label>
                 <Select value={form.type} onValueChange={(v) => setForm({...form, type: v, color: TYPE_CONFIG[v]?.color || form.color})}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -409,11 +420,11 @@ const openEdit = (event) => {
               </div>
               <div><Label>{t("common.couleur")}</Label><Input type="color" value={form.color} onChange={(e) => setForm({...form, color: e.target.value})} /></div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label>{t("common.date_debut")} *</Label><Input type="datetime-local" value={form.startDate} min={minStart || undefined} onChange={(e) => setForm({...form, startDate: e.target.value})} required /></div>
               <div><Label>{t("common.date_fin")}</Label><Input type="datetime-local" value={form.endDate} min={form.startDate ? plusUneMinute(form.startDate) : (minStart || undefined)} onChange={(e) => setForm({...form, endDate: e.target.value})} /></div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label>{t("common.lieu")}</Label><Input value={form.lieu} onChange={(e) => setForm({...form, lieu: e.target.value})} placeholder={t("calendar.lieu_placeholder")} /></div>
               <div><Label>{t("common.statut")}</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({...form, status: v})}>
@@ -424,7 +435,7 @@ const openEdit = (event) => {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label>{t("common.priorite")}</Label>
                 <Select value={form.priority} onValueChange={(v) => setForm({...form, priority: v})}>
                   <SelectTrigger><SelectValue /></SelectTrigger>

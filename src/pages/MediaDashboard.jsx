@@ -54,7 +54,7 @@ const MediaDashboard = () => {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <StatCard icon={<Newspaper className="w-6 h-6" />} label={t("dashboard.publications")} value={stats?.totalPublications || 0} color="rose" />
           <StatCard icon={<CheckCircle className="w-6 h-6" />} label={t("dashboard.publiees")} value={stats?.publicationsPubliees || 0} color="emerald" />
           <StatCard icon={<Clock className="w-6 h-6" />} label={t("dashboard.en_attente")} value={stats?.publicationsEnAttente || 0} color="amber" />
@@ -121,7 +121,7 @@ const MediaDashboard = () => {
             <Zap className="w-6 h-6 text-accent-emerald" />
             <CardTitle className="section-title font-display text-xl font-bold text-surface-800">{t("dashboard.actions_rapides")}</CardTitle>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             <Link to="/news" className="group flex flex-col items-center gap-2 p-5 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white hover:shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300">
               <Newspaper className="w-7 h-7" />
               <span className="text-sm font-semibold">{t("dashboard.nouvelle_actualite")}</span>

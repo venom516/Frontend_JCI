@@ -375,7 +375,7 @@ const AdminDashboard = () => {
               </div>
             </div>
             <Select value={filterRole} onValueChange={setFilterRole}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -386,7 +386,7 @@ const AdminDashboard = () => {
               </SelectContent>
             </Select>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -576,7 +576,7 @@ const AdminDashboard = () => {
                   <input id="edit-photo-input" type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoChange(e, true)} />
                   <p className="text-xs text-muted-foreground mt-2">{t('admin.changer_photo')}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <Label className="block text-sm font-semibold mb-1">{t('admin.nom')}</Label>
                     <Input value={editForm.nom} onChange={e => setEditForm({ ...editForm, nom: e.target.value })} required />
@@ -594,7 +594,7 @@ const AdminDashboard = () => {
                   <Label className="block text-sm font-semibold mb-1">{t('admin.telephone')}</Label>
                   <Input value={editForm.telephone} onChange={e => setEditForm({ ...editForm, telephone: e.target.value })} />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <Label className="block text-sm font-semibold mb-1">{t('admin.table_role')}</Label>
                     <Select value={editForm.role} onValueChange={(value) => setEditForm({ ...editForm, role: value })}>
@@ -653,7 +653,7 @@ const AdminDashboard = () => {
               <input id="add-photo-input" type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoChange(e, false)} />
               <p className="text-xs text-muted-foreground mt-2">{t('admin.ajouter_photo')}</p>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label className="block text-sm font-semibold mb-1">{t('admin.nom')}</Label>
                 <Input value={addForm.nom} onChange={e => setAddForm({ ...addForm, nom: e.target.value })} required />
@@ -676,7 +676,7 @@ const AdminDashboard = () => {
               <Input value={addForm.password} onChange={e => setAddForm({ ...addForm, password: e.target.value })} />
               <p className="text-xs text-muted-foreground mt-1">{t('admin.mdp_default')}</p>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label className="block text-sm font-semibold mb-1">{t('admin.table_role')}</Label>
                 <Select value={addForm.role} onValueChange={(value) => setAddForm({ ...addForm, role: value })}>

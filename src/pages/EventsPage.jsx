@@ -492,7 +492,7 @@ const EventsPage = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-2 shrink-0">
+                    <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-wrap">
                       {event.status !== "terminee" && event.status !== "annulee" && (
                         <Button
                           size="sm"
@@ -525,7 +525,7 @@ const EventsPage = () => {
                             <Trash2 className="w-4 h-4" />
                           </Button>
                           <Select disabled={processing} value={event.status} onValueChange={(val) => handleStatusChange(event._id, val)}>
-                            <SelectTrigger className="w-32 h-9 text-sm">
+                            <SelectTrigger className="col-span-2 h-9 w-full text-sm sm:col-span-1 sm:w-32">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
