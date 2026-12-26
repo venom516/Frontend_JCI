@@ -155,8 +155,9 @@ export const AuthProvider = ({ children }) => {
   const isPresident = user?.role === "President" || user?.role === "SuperAdmin";
   const isSecretaire = user?.role === "SecretaireGeneral";
   const isMedia = user?.role === "ConseillerMedia";
+  const isVPFD = user?.role === "VPFD";
   const isAdmin = user?.role === "Admin";
-  const isMember = ["Membre", "VPFD", "VPPRE"].includes(user?.role) || !user?.role;
+  const isMember = ["Membre", "VPPRE"].includes(user?.role) || !user?.role;
   const isAuthenticated = !!user;
 
   // ============================================================
@@ -177,6 +178,7 @@ export const AuthProvider = ({ children }) => {
     isPresident,
     isSecretaire,
     isMedia,
+    isVPFD,
     isAdmin,
     isMember,
     isAuthenticated

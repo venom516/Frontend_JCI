@@ -57,7 +57,7 @@ var NewsManagementPage = function () {
   var setPreviewUrl = _previewUrlState[1];
   var fileInputRef = useRef(null);
 
-  var canManage = isPresident || isMedia;
+  var canManage = isPresident || isMedia || auth.user?.role === "VPFD";
 
   useEffect(function () {
     fetchNews();

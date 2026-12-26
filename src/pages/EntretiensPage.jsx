@@ -321,7 +321,13 @@ const [confirmAction, setConfirmAction] = useState(null);
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-muted-foreground">{t("members.email")}</span>
-                      <span className="font-medium truncate">{selected.membre?.email}</span>
+                      {selected.membre?.email ? (
+                        <a className="font-medium truncate text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${selected.membre.email}`}>
+                          {selected.membre.email}
+                        </a>
+                      ) : (
+                        <span className="font-medium truncate">{t("common.non_renseigne")}</span>
+                      )}
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">{t("admin.statut")}</span>

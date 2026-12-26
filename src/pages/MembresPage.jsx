@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { membreAPI, entretienAPI } from "../api/axios";
@@ -23,7 +24,8 @@ const UNIQUE_ROLES = ["President", "Conseiller Juridique", "ConseillerMedia", "C
 export default function MembresPage() {
   const { t, formatDate } = useI18n();
   const { user, isPresident } = useAuth();
-  const isUserManager = isPresident || user?.role === "SecretaireGeneral";
+  const navigate = useNavigate();
+  const isUserManager = isPresident || ["SecretaireGeneral", "VPFD"].includes(user?.role);
   const [membres, setMembres] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -440,7 +442,7 @@ const filteredMembres = membres.filter(m => {
       {/* Modal d�tails */}
       <Dialog open={showModal} onOpenChange={setShowModal}>
         {selectedMembre && (
-          <DialogContent>
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>{t("members.voir_profil")}</DialogTitle>
             </DialogHeader>
@@ -458,13 +460,33 @@ const filteredMembres = membres.filter(m => {
               </div>
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2 sm:gap-4">
-              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.email")}</span><p className="break-all">{selectedMembre.email}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.nom")}</span><p className="break-words">{selectedMembre.nom || t("common.non_renseigne")}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.prenom")}</span><p className="break-words">{selectedMembre.prenom || t("common.non_renseigne")}</p></div>
+              <div className="min-w-0">
+                <span className="font-semibold text-muted-foreground">{t("members.email")}</span>
+                {selectedMembre.email ? (
+                  <p className="break-all">
+                    <a className="text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${selectedMembre.email}`}>
+                      {selectedMembre.email}
+                    </a>
+                  </p>
+                ) : (
+                  <p>{t("common.non_renseigne")}</p>
+                )}
+              </div>
               <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.telephone")}</span><p className="break-words">{selectedMembre.telephone || t("common.non_renseigne")}</p></div>
               <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.adresse")}</span><p className="break-words">{selectedMembre.adresse || t("common.non_renseigne")}</p></div>
-              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.profession")}</span><p className="break-words">{getSituationLabel(selectedMembre.situationProfessionnelle) || t("common.non_renseigne")}</p></div>
-              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.date_naissance")}</span><p>{selectedMembre.dateNaissance ? formatDate(selectedMembre.dateNaissance) : t("common.non_renseigne")}</p></div>
-              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.inscrit_le")}</span><p>{formatDate(selectedMembre.createdAt)}</p></div>
+              <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("register.sexe")}</span><p className="break-words">{selectedMembre.sexe ? (selectedMembre.sexe === "Homme" ? t("register.homme") : selectedMembre.sexe === "Femme" ? t("register.femme") : selectedMembre.sexe) : t("common.non_renseigne")}</p></div>
             </div>
+            <DialogFooter className="mt-5">
+              <Button type="button" onClick={() => {
+                setShowModal(false);
+                navigate(`/members/${selectedMembre._id}`);
+              }}>
+                <Eye className="mr-2 h-4 w-4" />
+                {t("members.voir_plus")}
+              </Button>
+            </DialogFooter>
           </DialogContent>
         )}
       </Dialog>

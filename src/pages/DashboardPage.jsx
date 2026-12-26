@@ -34,6 +34,12 @@ const statCards = {
     { key: "publicationsEnAttente", labelKey: "dashboard.en_attente", icon: Clock, color: "text-amber-600" },
     { key: "totalNews", labelKey: "dashboard.actualites", icon: Newspaper, color: "text-blue-600" },
   ],
+  vpfd: [
+    { key: "totalMembres", labelKey: "dashboard.total_membres", icon: Users, color: "text-blue-600" },
+    { key: "actifs", labelKey: "dashboard.membres_actifs", icon: CheckCircle, color: "text-emerald-600" },
+    { key: "enAttente", labelKey: "dashboard.en_attente", icon: Clock, color: "text-amber-600" },
+    { key: "tasks", labelKey: "dashboard.mes_taches", icon: ListTodo, color: "text-cyan-600" },
+  ],
   membre: [
     { key: "tasks", labelKey: "dashboard.mes_taches", icon: ListTodo, color: "text-blue-600" },
     { key: "tasksEnCours", labelKey: "dashboard.en_cours", icon: Clock, color: "text-amber-600" },
@@ -43,7 +49,7 @@ const statCards = {
 };
 
 export default function DashboardPage() {
-  const { user, isPresident, isSecretaire, isMedia, isMember } = useAuth();
+  const { user, isPresident, isSecretaire, isMedia, isMember, isVPFD } = useAuth();
   const { t, formatDate, translateStatus } = useI18n();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -65,7 +71,7 @@ export default function DashboardPage() {
     }
   };
 
-  const role = isPresident ? "president" : isSecretaire ? "secretaire" : isMedia ? "media" : "membre";
+  const role = isPresident ? "president" : isVPFD ? "vpfd" : isSecretaire ? "secretaire" : isMedia ? "media" : "membre";
   const stats = data?.stats || {};
   const statsConfig = statCards[role] || statCards.membre;
 
@@ -113,9 +119,20 @@ export default function DashboardPage() {
           <MemberStats
             repartitionSexe={data?.chartData?.repartitionSexe}
             repartitionProfession={data?.chartData?.repartitionProfession}
+            repartitionAdresse={data?.chartData?.repartitionAdresse}
             totalActifs={stats.actifs || 0}
           />
           <GlobalCalendar />
+        </>
+      ) : isVPFD ? (
+        <>
+          <MemberStats
+            repartitionSexe={data?.chartData?.repartitionSexe}
+            repartitionProfession={data?.chartData?.repartitionProfession}
+            repartitionAdresse={data?.chartData?.repartitionAdresse}
+            totalActifs={stats.actifs || 0}
+          />
+          <GlobalCalendar memberId={user?._id} />
         </>
       ) : isMember ? (
         <GlobalCalendar memberId={user?._id} />

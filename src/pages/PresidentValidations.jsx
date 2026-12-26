@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
 import { Label } from "../components/ui/label";
 import { Skeleton } from "../components/ui/skeleton";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
@@ -204,7 +205,7 @@ const PresidentValidations = () => {
                       </div>
                       <div>
                         <Label className="text-xs">{t("entretiens.commentaire")}</Label>
-                        <Input value={plan.commentaire} onChange={(e) => setPlan({ ...plan, commentaire: e.target.value })} placeholder="—" />
+                        <Textarea rows="3" className="mt-1 resize-none" value={plan.commentaire} onChange={(e) => setPlan({ ...plan, commentaire: e.target.value })} placeholder="—" />
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2 mt-3">

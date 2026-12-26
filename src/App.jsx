@@ -29,6 +29,7 @@ const TasksPage = lazy(() => import("./pages/TasksPage"));
 const MediaTasksPage = lazy(() => import("./pages/MediaTasksPage"));
 const EventsPage = lazy(() => import("./pages/EventsPage"));
 const MembresPage = lazy(() => import("./pages/MembresPage"));
+const MemberProfilePage = lazy(() => import("./pages/MemberProfilePage"));
 const PublicationsPage = lazy(() => import("./pages/PublicationsPage"));
 const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
 const NewsManagementPage = lazy(() => import("./pages/NewsManagementPage"));
@@ -92,15 +93,16 @@ function AppRoutes() {
       <Route path="/dashboard" element={<ProtectedRoute><ProtectedLayout><DashboardPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><ProtectedLayout><ProfilePage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/calendar" element={<ProtectedRoute excludeRoles={["Membre"]}><ProtectedLayout><CalendarPage /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/members" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><MembresPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/members" element={<ProtectedRoute roles={["President", "VPFD"]}><ProtectedLayout><MembresPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/members/:id" element={<ProtectedRoute roles={["President", "VPFD"]}><ProtectedLayout><MemberProfilePage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute excludeRoles={["Membre"]}><ProtectedLayout><TasksPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/tasks/normale" element={<ProtectedRoute excludeRoles={["Membre"]}><ProtectedLayout><TasksPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/tasks/media" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><MediaTasksPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/events" element={<ProtectedRoute><ProtectedLayout><EventsPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/tasks-events" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><TasksEventsPage /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/news" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/news/create" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/news/edit/:id" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/news" element={<ProtectedRoute roles={["ConseillerMedia", "President", "VPFD"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/news/create" element={<ProtectedRoute roles={["ConseillerMedia", "President", "VPFD"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/news/edit/:id" element={<ProtectedRoute roles={["ConseillerMedia", "President", "VPFD"]}><ProtectedLayout><NewsManagementPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/publications" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><PublicationsPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/calendar/media" element={<ProtectedRoute roles={["ConseillerMedia", "President"]}><ProtectedLayout><MediaCalendarPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/calendar/president" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentCalendarPage /></ProtectedLayout></ProtectedRoute>} />
@@ -110,9 +112,9 @@ function AppRoutes() {
       <Route path="/admin" element={<ProtectedRoute roles={["President"]}><Navigate to="/president/validations" replace /></ProtectedRoute>} />
       <Route path="/calendar/general" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><GeneralCalendarPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/calendar/president/media" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentMediaCalendarPage /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/president/validations" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentValidations /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/president/validations" element={<ProtectedRoute roles={["President", "VPFD"]}><ProtectedLayout><PresidentValidations /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/home-content" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><HomeContentManagement /></ProtectedLayout></ProtectedRoute>} />
-      <Route path="/president/entretiens" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><EntretiensPage /></ProtectedLayout></ProtectedRoute>} />
+      <Route path="/president/entretiens" element={<ProtectedRoute roles={["President", "VPFD"]}><ProtectedLayout><EntretiensPage /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/contacts" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentContacts /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/president/config" element={<ProtectedRoute roles={["President"]}><ProtectedLayout><PresidentSiteConfig /></ProtectedLayout></ProtectedRoute>} />
       <Route path="/dashboard/membre" element={<ProtectedRoute roles={["Membre", "PP", "Past President", "PPI", "Sénateur"]}><ProtectedLayout><MembreDashboard /></ProtectedLayout></ProtectedRoute>} />

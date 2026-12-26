@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import { useI18n } from "../../contexts/I18nContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart as PieIcon, Users } from "lucide-react";
+import { PieChart as PieIcon, Users, MapPin } from "lucide-react";
 
 const normalizeKey = (v) =>
   String(v || "")
@@ -86,7 +86,7 @@ const DonutCard = ({ icon, title, data, total, totalLabel }) => {
  * Deux cercles : Hommes / Femmes et Étudiants / Professionnels.
  * Calculés sur les membres ACTIFS, donc cohérents avec la carte "Membres actifs".
  */
-export default function MemberStats({ repartitionSexe, repartitionProfession, totalActifs }) {
+export default function MemberStats({ repartitionSexe, repartitionProfession, repartitionAdresse, totalActifs }) {
   const { t } = useI18n();
   const totalLabel = t("dashboard.membres_actifs");
 
@@ -112,7 +112,8 @@ export default function MemberStats({ repartitionSexe, repartitionProfession, to
   ), [repartitionProfession, t]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-2">
       <DonutCard
         icon={<Users className="h-5 w-5 text-rose-500" />}
         title={t("dashboard.repartition_hommes_femmes")}
@@ -127,6 +128,43 @@ export default function MemberStats({ repartitionSexe, repartitionProfession, to
         total={totalActifs}
         totalLabel={totalLabel}
       />
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <MapPin className="h-5 w-5 text-cyan-600" />
+            {t("dashboard.repartition_adresses")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!repartitionAdresse?.length ? (
+            <p className="text-sm text-muted-foreground text-center py-8">—</p>
+          ) : (
+            <div className="space-y-3">
+              {repartitionAdresse.map((row) => {
+                const address = String(row._id || "").trim();
+                const percentage = totalActifs ? Math.round((row.count / totalActifs) * 100) : 0;
+                return (
+                  <div key={address} className="space-y-1">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="font-medium capitalize truncate">{address}</span>
+                      <span className="font-semibold text-muted-foreground flex-shrink-0">
+                        {row.count} ({percentage}%)
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-cyan-500"
+                        style={{ width: `${Math.min(percentage, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

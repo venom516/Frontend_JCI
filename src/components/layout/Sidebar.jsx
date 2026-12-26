@@ -80,9 +80,9 @@ const Sidebar = () => {
   ];
 
   const managementItems = [
-    { title: t("nav.membres"), href: "/members", icon: Users, roles: ["President"] },
-    { title: t("nav.evenements"), href: "/events", icon: Calendar, roles: ["Membre", "President", "ConseillerMedia"] },
-    { title: t("nav.actualites"), href: "/news", icon: Newspaper, roles: ["ConseillerMedia", "President"] },
+    { title: t("nav.membres"), href: "/members", icon: Users, roles: ["President", "VPFD"] },
+    { title: t("nav.evenements"), href: "/events", icon: Calendar, roles: ["Membre", "President", "ConseillerMedia", "VPFD"] },
+    { title: t("nav.actualites"), href: "/news", icon: Newspaper, roles: ["ConseillerMedia", "President", "VPFD"] },
     { title: t("nav.documents"), href: "/documents", icon: FileText, roles: ["SecretaireGeneral", "President"] },
   ];
 
@@ -157,7 +157,7 @@ const Sidebar = () => {
   const [taskActionLoading, setTaskActionLoading] = useState(false);
 
   useEffect(() => {
-    if (["Membre", "VPFD", "VPPRE"].includes(user?.role) && user?._id) {
+    if (["Membre", "VPPRE"].includes(user?.role) && user?._id) {
       setCalLoading(true);
       Promise.all([
         fetchAllPages((page) => taskAPI.getAll({ membre: user._id, limit: 500, page })),
@@ -437,7 +437,27 @@ const Sidebar = () => {
                   ))}
                 </>
               )}
-              {["Membre", "VPFD", "VPPRE"].includes(user?.role) && (
+              {user?.role === "VPFD" && (
+                <>
+                  <SidebarItem item={{ title: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard }} onClick={close} />
+                  <SidebarItem item={{ title: t("nav.profil"), href: "/profile", icon: UserCircle }} onClick={close} />
+                  <SidebarItem item={{ title: t("nav.membres"), href: "/members", icon: Users }} onClick={close} />
+                  <SidebarItem item={{ title: t("nav.evenements"), href: "/events", icon: Calendar }} onClick={close} />
+                  <SidebarItem item={{ title: t("nav.actualites"), href: "/news", icon: Newspaper }} onClick={close} />
+                  <AccordionGroup
+                    title={t("nav.validations_entretiens")}
+                    icon={CheckSquare}
+                    open={validationsOpen}
+                    onToggle={() => setValidationsOpen(!validationsOpen)}
+                    onClose={close}
+                    items={[
+                      { title: t("nav.validations"), href: "/president/validations", icon: CheckSquare },
+                      { title: t("nav.entretiens"), href: "/president/entretiens", icon: CheckSquare },
+                    ]}
+                  />
+                </>
+              )}
+              {["Membre", "VPPRE"].includes(user?.role) && (
                 <>
                   <SidebarItem item={{ title: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard }} onClick={close} />
                   <SidebarItem item={{ title: t("nav.profil"), href: "/profile", icon: UserCircle }} onClick={close} />

@@ -268,6 +268,7 @@ export const dashboardAPI = {
   getPresident: () => axiosInstance.get("/dashboard/president"),
   getSG: () => axiosInstance.get("/dashboard/sg"),
   getMedia: () => axiosInstance.get("/dashboard/media"),
+  getVPFD: () => axiosInstance.get("/dashboard/vpfd"),
   getMembre: () => axiosInstance.get("/dashboard/membre"),
 };
 
