@@ -40,7 +40,7 @@ export default function MemberProfilePage() {
   const renderFieldValue = (label, fieldValue) => {
     if (!fieldValue) return value(fieldValue);
 
-    if (label === t("members.email")) {
+    if (label === t("members.email") || label === t("members.email_poste")) {
       return (
         <a className="text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${fieldValue}`}>
           {fieldValue}
@@ -88,6 +88,7 @@ export default function MemberProfilePage() {
     [t("members.nom"), member.nom],
     [t("members.prenom"), member.prenom],
     [t("members.email"), member.email],
+    [t("members.email_poste"), member.emailPoste],
     [t("members.telephone"), member.telephone],
     [t("members.adresse"), member.adresse],
     [t("register.sexe"), member.sexe],

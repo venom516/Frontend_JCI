@@ -198,7 +198,7 @@ const fetchMembres = async ({ silencieux = false } = {}) => {
   const handleEdit = (m) => {
     setSelectedMembre(m);
     setEditForm({
-      nom: m.nom || "", prenom: m.prenom || "", email: m.email || "",
+      nom: m.nom || "", prenom: m.prenom || "", email: m.email || "", emailPoste: m.emailPoste || "",
       telephone: m.telephone || "", adresse: m.adresse || "",
       sexe: m.sexe || "",
       situationProfessionnelle: m.situationProfessionnelle || "Autre",
@@ -474,6 +474,20 @@ const filteredMembres = membres.filter(m => {
                   <p>{t("common.non_renseigne")}</p>
                 )}
               </div>
+              {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(selectedMembre.role) && (
+                <div className="min-w-0">
+                  <span className="font-semibold text-muted-foreground">{t("members.email_poste")}</span>
+                  {selectedMembre.emailPoste ? (
+                    <p className="break-all">
+                      <a className="text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${selectedMembre.emailPoste}`}>
+                        {selectedMembre.emailPoste}
+                      </a>
+                    </p>
+                  ) : (
+                    <p>{t("common.non_renseigne")}</p>
+                  )}
+                </div>
+              )}
               <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.telephone")}</span><p className="break-words">{selectedMembre.telephone || t("common.non_renseigne")}</p></div>
               <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("members.adresse")}</span><p className="break-words">{selectedMembre.adresse || t("common.non_renseigne")}</p></div>
               <div className="min-w-0"><span className="font-semibold text-muted-foreground">{t("register.sexe")}</span><p className="break-words">{selectedMembre.sexe ? (selectedMembre.sexe === "Homme" ? t("register.homme") : selectedMembre.sexe === "Femme" ? t("register.femme") : selectedMembre.sexe) : t("common.non_renseigne")}</p></div>
@@ -536,6 +550,12 @@ const filteredMembres = membres.filter(m => {
                 <div className="space-y-1"><Label>{t("members.prenom")}</Label><Input value={editForm.prenom} onChange={(e) => setEditForm(p => ({ ...p, prenom: e.target.value }))} required /></div>
               </div>
               <div className="space-y-1"><Label>{t("members.email")}</Label><Input type="email" value={editForm.email} onChange={(e) => setEditForm(p => ({ ...p, email: e.target.value }))} required /></div>
+              {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(editForm.role) && (
+                <div className="space-y-1">
+                  <Label>{t("members.email_poste")}</Label>
+                  <Input type="email" value={editForm.emailPoste} onChange={(e) => setEditForm(p => ({ ...p, emailPoste: e.target.value }))} />
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1"><Label>{t("members.telephone")}</Label><Input value={editForm.telephone} onChange={(e) => setEditForm(p => ({ ...p, telephone: e.target.value }))} /></div>
                 <div className="space-y-1"><Label>{t("members.adresse")}</Label><Input value={editForm.adresse} onChange={(e) => setEditForm(p => ({ ...p, adresse: e.target.value }))} /></div>

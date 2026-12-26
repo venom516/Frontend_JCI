@@ -22,7 +22,7 @@ export default function ProfilePage() {
   const [photoPreview, setPhotoPreview] = useState(user?.photo || null);
 
   const [form, setForm] = useState({
-    nom: "", prenom: "", email: "", telephone: "", adresse: "",
+    nom: "", prenom: "", email: "", emailPoste: "", telephone: "", adresse: "",
     situationProfessionnelle: "Autre", urlFacebook: "", urlLinkedIn: "",
     langues: "", competences: "", pointsForts: "", dateNaissance: "",
     societe: "", hobbies: "", association: "", connaissanceZone: "",
@@ -33,6 +33,7 @@ export default function ProfilePage() {
     if (user) {
       setForm({
         nom: user.nom || "", prenom: user.prenom || "", email: user.email || "",
+        emailPoste: user.emailPoste || "",
         telephone: user.telephone || "", adresse: user.adresse || "",
         situationProfessionnelle: user.situationProfessionnelle || "Autre",
         urlFacebook: user.urlFacebook || "", urlLinkedIn: user.urlLinkedIn || "",
@@ -170,6 +171,12 @@ export default function ProfilePage() {
                   </Label>
                   <Input name="email" type="email" value={form.email} onChange={handleChange} className={form.email !== originalEmail ? "border-amber-400" : ""} required />
                 </div>
+                {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(user?.role) && (
+                  <div className="md:col-span-2 space-y-2">
+                    <Label>{t("members.email_poste")}</Label>
+                    <Input name="emailPoste" type="email" value={form.emailPoste} readOnly />
+                  </div>
+                )}
                 <div className="space-y-2">
                   <Label>{t("profile.telephone")}</Label>
                   <Input name="telephone" value={form.telephone} onChange={handleChange} />
