@@ -10,6 +10,14 @@ import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 
+const ROLE_POST_EMAILS = {
+  President: "president@jcisidimansour.cc",
+  VPPRE: "vppre@jcisidimansour.cc",
+  VPFD: "vpfd@jcisidimansour.cc",
+  SecretaireGeneral: "sg@jcisidimansour.cc",
+  Tresorie: "tresorier@jcisidimansour.cc"
+};
+
 export default function MemberProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -88,7 +96,7 @@ export default function MemberProfilePage() {
     [t("members.nom"), member.nom],
     [t("members.prenom"), member.prenom],
     [t("members.email"), member.email],
-    [t("members.email_poste"), member.emailPoste],
+    [t("members.email_poste"), member.emailPoste || ROLE_POST_EMAILS[member.role]],
     [t("members.telephone"), member.telephone],
     [t("members.adresse"), member.adresse],
     [t("register.sexe"), member.sexe],

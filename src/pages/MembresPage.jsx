@@ -20,6 +20,14 @@ import {
 import toast from "react-hot-toast";
 
 const UNIQUE_ROLES = ["President", "Conseiller Juridique", "ConseillerMedia", "Conseiller IT", "Conseiller 100% Efficacité", "PPI", "Directeur Exécutif"];
+const ROLE_POST_EMAILS = {
+  President: "president@jcisidimansour.cc",
+  VPPRE: "vppre@jcisidimansour.cc",
+  VPFD: "vpfd@jcisidimansour.cc",
+  SecretaireGeneral: "sg@jcisidimansour.cc",
+  Tresorie: "tresorier@jcisidimansour.cc"
+};
+const getRolePostEmail = (role) => ROLE_POST_EMAILS[role] || "";
 
 export default function MembresPage() {
   const { t, formatDate } = useI18n();
@@ -198,7 +206,8 @@ const fetchMembres = async ({ silencieux = false } = {}) => {
   const handleEdit = (m) => {
     setSelectedMembre(m);
     setEditForm({
-      nom: m.nom || "", prenom: m.prenom || "", email: m.email || "", emailPoste: m.emailPoste || "",
+      nom: m.nom || "", prenom: m.prenom || "", email: m.email || "",
+      emailPoste: getRolePostEmail(m.role),
       telephone: m.telephone || "", adresse: m.adresse || "",
       sexe: m.sexe || "",
       situationProfessionnelle: m.situationProfessionnelle || "Autre",
@@ -477,10 +486,10 @@ const filteredMembres = membres.filter(m => {
               {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(selectedMembre.role) && (
                 <div className="min-w-0">
                   <span className="font-semibold text-muted-foreground">{t("members.email_poste")}</span>
-                  {selectedMembre.emailPoste ? (
+                  {(selectedMembre.emailPoste || getRolePostEmail(selectedMembre.role)) ? (
                     <p className="break-all">
-                      <a className="text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${selectedMembre.emailPoste}`}>
-                        {selectedMembre.emailPoste}
+                      <a className="text-primary underline underline-offset-2 hover:text-primary/80" href={`mailto:${selectedMembre.emailPoste || getRolePostEmail(selectedMembre.role)}`}>
+                        {selectedMembre.emailPoste || getRolePostEmail(selectedMembre.role)}
                       </a>
                     </p>
                   ) : (
@@ -553,7 +562,7 @@ const filteredMembres = membres.filter(m => {
               {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(editForm.role) && (
                 <div className="space-y-1">
                   <Label>{t("members.email_poste")}</Label>
-                  <Input type="email" value={editForm.emailPoste} onChange={(e) => setEditForm(p => ({ ...p, emailPoste: e.target.value }))} />
+                  <Input type="email" value={editForm.emailPoste} disabled readOnly className="bg-muted" />
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -582,7 +591,10 @@ const filteredMembres = membres.filter(m => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Label>{t("members.role")}</Label>
-                    <select value={editForm.role} onChange={(e) => setEditForm(p => ({ ...p, role: e.target.value }))} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <select value={editForm.role} onChange={(e) => {
+                      const role = e.target.value;
+                      setEditForm(p => ({ ...p, role, emailPoste: getRolePostEmail(role) }));
+                    }} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                       {(roles.length > 0 ? roles : [{name:"Membre"},{name:"President"},{name:"SecretaireGeneral"},{name:"ConseillerMedia"}]).map(r => (
                         <option key={r.name || r} value={r.name || r}>{getRoleLabel(r.name || r)}</option>
                       ))}

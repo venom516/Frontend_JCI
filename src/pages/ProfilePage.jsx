@@ -13,6 +13,14 @@ import { Separator } from "@/components/ui/separator";
 import { Camera, Save, RotateCcw, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
+const ROLE_POST_EMAILS = {
+  President: "president@jcisidimansour.cc",
+  VPPRE: "vppre@jcisidimansour.cc",
+  VPFD: "vpfd@jcisidimansour.cc",
+  SecretaireGeneral: "sg@jcisidimansour.cc",
+  Tresorie: "tresorier@jcisidimansour.cc"
+};
+
 export default function ProfilePage() {
   const { user, setUser } = useAuth();
   const { t, formatDate, translateMemberRole, translateMemberStatus } = useI18n();
@@ -33,7 +41,7 @@ export default function ProfilePage() {
     if (user) {
       setForm({
         nom: user.nom || "", prenom: user.prenom || "", email: user.email || "",
-        emailPoste: user.emailPoste || "",
+        emailPoste: user.emailPoste || ROLE_POST_EMAILS[user.role] || "",
         telephone: user.telephone || "", adresse: user.adresse || "",
         situationProfessionnelle: user.situationProfessionnelle || "Autre",
         urlFacebook: user.urlFacebook || "", urlLinkedIn: user.urlLinkedIn || "",
@@ -174,7 +182,7 @@ export default function ProfilePage() {
                 {["President", "VPPRE", "VPFD", "SecretaireGeneral", "Tresorie"].includes(user?.role) && (
                   <div className="md:col-span-2 space-y-2">
                     <Label>{t("members.email_poste")}</Label>
-                    <Input name="emailPoste" type="email" value={form.emailPoste} readOnly />
+                    <Input name="emailPoste" type="email" value={form.emailPoste} disabled readOnly className="bg-muted" />
                   </div>
                 )}
                 <div className="space-y-2">
