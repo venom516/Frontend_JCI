@@ -91,8 +91,8 @@ const PresidentValidations = () => {
     try {
       await entretienAPI.create({
         membre: membre._id,
-        date: plan.date,
-        dateFin: plan.dateFin,
+        date: new Date(plan.date).toISOString(),
+        dateFin: new Date(plan.dateFin).toISOString(),
         lieu: plan.lieu,
         commentaire: plan.commentaire,
       });

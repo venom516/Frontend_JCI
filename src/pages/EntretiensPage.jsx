@@ -192,31 +192,35 @@ const [confirmAction, setConfirmAction] = useState(null);
 
   // Les droits affichés dépendent exclusivement de la phase de l'entretien
   const actions = (item) => {
-    if (item.status === "planifié") {
+    if (item.status === "planifié" || item.status === "en-cours") {
       return (
         <>
           <Button size="sm" variant="outline" disabled={processing} onClick={() => handleEdit(item)}>
             <Pencil className="w-3.5 h-3.5 mr-1.5" />
             {t("entretiens.modifier")}
           </Button>
-          <Button size="sm" variant="destructive" disabled={processing} onClick={() => handleSupprimerMembre(item.membre)}>
-            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-            {t("common.supprimer")}
-          </Button>
+          {item.status === "planifié" && (
+            <Button size="sm" variant="destructive" disabled={processing} onClick={() => handleSupprimerMembre(item.membre)}>
+              <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+              {t("common.supprimer")}
+            </Button>
+          )}
+          {item.status === "en-cours" && (
+            <Button size="sm" disabled={processing} onClick={() => handleTerminer(item._id)}>
+              <Flag className="w-3.5 h-3.5 mr-1.5" />
+              {t("entretiens.terminer")}
+            </Button>
+          )}
         </>
-      );
-    }
-    if (item.status === "en-cours") {
-      return (
-        <Button size="sm" disabled={processing} onClick={() => handleTerminer(item._id)}>
-          <Flag className="w-3.5 h-3.5 mr-1.5" />
-          {t("entretiens.terminer")}
-        </Button>
       );
     }
     if (item.status === "terminé") {
       return (
         <>
+          <Button size="sm" variant="outline" disabled={processing} onClick={() => handleEdit(item)}>
+            <Pencil className="w-3.5 h-3.5 mr-1.5" />
+            {t("entretiens.modifier")}
+          </Button>
           <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" disabled={processing} onClick={() => handleAccepter(item._id)}>
             <CheckCircle className="w-3.5 h-3.5 mr-1.5" />
             {t("entretiens.accepter")}

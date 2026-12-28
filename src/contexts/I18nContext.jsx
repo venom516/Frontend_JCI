@@ -2120,8 +2120,10 @@ const translations = {
     "entretiens.info_entretien": "معلومات المقابلة",
     "entretiens.pas_entretien": "لا توجد مقابلة مبرمجة",
     "entretiens.a_planifier": "في انتظار البرمجة",
-    "entretiens.date_fin_obligatoire": "تاريخ النهاية إلزامي",
+    "entretiens.date_fin_obligatoire": "تاريخ ونهاية المقابلة إلزاميان",
     "entretiens.fin_apres_debut": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية",
+    "entretiens.confirmer_refus_titre": "هل تريد الرفض والحظر نهائياً؟",
+    "entretiens.confirmer_acceptation_titre": "هل تريد تأكيد القبول؟",
     "entretiens.selectionner_membre": "اختيار عضو",
     "entretiens.motif": "السبب",
     "entretiens.cree_par": "تم إنشاؤها بواسطة",
@@ -2143,8 +2145,6 @@ const translations = {
     "entretiens.accepter_confirm": "هل تقبل هذا الشخص؟ سيصبح عضواً نشطاً.",
     "entretiens.rejeter_confirm": "هل ترفض هذا الشخص؟ سيتم حظر حسابه نهائياً: لن يتمكن من تسجيل الدخول أو إعادة التسجيل. هذا الإجراء لا رجعة فيه.",
     "entretiens.annuler": "إلغاء",
-    "entretiens.confirmer_refus_titre": "رفض وحظر نهائي؟",
-    "entretiens.confirmer_acceptation_titre": "تأكيد القبول؟",
     "entretiens.supprimer_personne_confirm": "هل تريد حذف هذا التسجيل نهائياً؟ يمكن للشخص إعادة التسجيل.",
     "entretiens.lieu": "المكان",
     "entretiens.lieu_placeholder": "قاعة الاجتماعات، العنوان...",
@@ -3490,6 +3490,8 @@ const translations = {
     "entretiens.a_planifier": "To be scheduled",
     "entretiens.date_fin_obligatoire": "The end date is required",
     "entretiens.fin_apres_debut": "The end date must be after the start date",
+    "entretiens.confirmer_refus_titre": "Reject and permanently ban?",
+    "entretiens.confirmer_acceptation_titre": "Confirm acceptance?",
     "entretiens.selectionner_membre": "Select a member",
     "entretiens.motif": "Reason",
     "entretiens.cree_par": "Created by",
@@ -3511,8 +3513,6 @@ const translations = {
     "entretiens.accepter_confirm": "Accept this person? They will become an active member.",
     "entretiens.rejeter_confirm": "Reject this person? Their account will be PERMANENTLY BANNED: they will not be able to log in or re-register. This action is irreversible.",
     "entretiens.annuler": "Cancel",
-    "entretiens.confirmer_refus_titre": "Reject and permanently ban?",
-    "entretiens.confirmer_acceptation_titre": "Confirm acceptance?",
     "entretiens.supprimer_personne_confirm": "Permanently delete this registration? The person will be able to register again.",
     "entretiens.lieu": "Location",
     "entretiens.lieu_placeholder": "Meeting room, address...",
@@ -3914,7 +3914,8 @@ export const I18nProvider = ({ children }) => {
     try {
       return d.toLocaleString(locale(), {
         year: "numeric", month: "long", day: "numeric",
-        hour: "2-digit", minute: "2-digit"
+        hour: "2-digit", minute: "2-digit",
+        timeZone: "Africa/Tunis"
       });
     } catch {
       return d.toLocaleString("fr-FR", {
