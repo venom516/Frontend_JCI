@@ -375,7 +375,7 @@ const filteredMembres = membres.filter(m => {
                         <Badge variant={getStatusBadge(getStatutAffiche(m))} className="text-xs">{getStatusLabel(getStatutAffiche(m))}</Badge>
                         {!m.archiver && m.status !== "actif" && getEntretienStatus(m._id) && (
                           <Badge variant={getEntretienBadge(getEntretienStatus(m._id))} className="text-xs">
-                            {t("Entretien")}: {getEntretienStatusLabel(getEntretienStatus(m._id))}
+                            {t("entretiens.titre")}: {getEntretienStatusLabel(getEntretienStatus(m._id))}
                           </Badge>
                         )}
                       </div>
