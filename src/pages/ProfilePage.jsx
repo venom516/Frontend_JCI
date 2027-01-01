@@ -293,7 +293,7 @@ export default function ProfilePage() {
             )}
             <p><span className="font-medium">{t("profile.statut")}</span> {translateMemberStatus(user?.status)}</p>
             <p><span className="font-medium">{t("profile.date_naissance")}</span> {user?.dateNaissance ? formatDate(user.dateNaissance) : "-"}</p>
-            {user?.mandatAnnee && ['President', 'PPI', 'PP'].includes(user?.role) && (
+            {user?.mandatAnnee && ['President', 'Past President Immédiat', 'PPI', 'PP'].includes(user?.role) && (
               <p>
                 <span className="font-medium">
                   {user.mandatAnnee === new Date().getFullYear()

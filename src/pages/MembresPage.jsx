@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-const UNIQUE_ROLES = ["President", "Conseiller Juridique", "ConseillerMedia", "Conseiller IT", "Conseiller 100% Efficacité", "PPI", "Directeur Exécutif"];
+const UNIQUE_ROLES = ["President", "Conseiller Juridique", "ConseillerMedia", "Conseiller IT", "Conseiller 100% Efficacité", "Past President Immédiat", "Directeur Exécutif"];
 const ROLE_POST_EMAILS = {
   President: "president@jcisidimansour.cc",
   VPPRE: "vppre@jcisidimansour.cc",
@@ -273,7 +273,7 @@ const fetchMembres = async ({ silencieux = false } = {}) => {
     President: t("members.role_president"), SecretaireGeneral: t("members.role_sg"),
     ConseillerMedia: t("members.role_media"),
     "Conseiller Juridique": t("members.role_conseiller"),
-    "Sénateur": t("members.role_senateur"), "Past President": t("members.role_past_president"), PP: t("members.role_past_president"), PPI: t("members.role_ppi"),
+    "Sénateur": t("members.role_senateur"), "Past President": t("members.role_past_president"), PP: t("members.role_past_president"), "Past President Immédiat": t("members.role_ppi"), PPI: t("members.role_ppi"),
     VPPRE: t("members.role_vppre"), VPFD: t("members.role_vpfd"),
     Tresorie: t("members.role_tresorie"),
     Membre: t("members.role_membre")
@@ -340,7 +340,7 @@ const filteredMembres = membres.filter(m => {
             </div>
             <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="flex h-10 w-full sm:w-[180px] rounded-md border border-input bg-background px-3 py-2 text-sm">
               <option value="all">{t("members.tous_roles")}</option>
-              {["President","Conseiller Juridique","Sénateur","PP","Past President","PPI","SecretaireGeneral","ConseillerMedia","Membre"].map(r => (
+              {["President","Conseiller Juridique","Sénateur","PP","Past President","Past President Immédiat","SecretaireGeneral","ConseillerMedia","Membre"].map(r => (
                 <option key={r} value={r}>{getRoleLabel(r)}</option>
               ))}
             </select>

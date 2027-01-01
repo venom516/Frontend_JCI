@@ -200,7 +200,7 @@ const Home = () => {
             `${candidate.prenom || ""} ${candidate.nom || ""}`.trim().toLocaleLowerCase() === fullName
           ) === index;
         });
-        const order = { President: 1, 'Conseiller Juridique': 2, 'Past President Immédiat': 3, VPPRE: 4, VPFD: 5, Tresorie: 6, SecretaireGeneral: 7 };
+        const order = { President: 1, 'Conseiller Juridique': 2, 'Past President Immédiat': 3, PPI: 3, VPPRE: 4, VPFD: 5, Tresorie: 6, SecretaireGeneral: 7 };
         uniqueMembers.sort((a, b) => (order[a.role] || 9) - (order[b.role] || 9));
         setMembers(uniqueMembers);
       } catch (_) {
@@ -491,7 +491,9 @@ const Home = () => {
           </div>
           <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-5">
             {["Conseiller Juridique", "President", "Past President Immédiat"].map(role => {
-              const m = members.find(mm => mm.role === role);
+              const m = members.find(mm => role === "Past President Immédiat"
+                ? ["PPI", "Past President Immédiat"].includes(mm.role)
+                : mm.role === role);
               const nonAttribue = !m;
               const isPresident = role === "President";
               return (

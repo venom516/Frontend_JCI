@@ -16,6 +16,7 @@ const roleConfig = {
   Membre: { title: "dashboard.membre", icon: Users, badge: "bg-primary-500 to-accent-cyan" },
   PP: { title: "dashboard.past_president", icon: Award, badge: "bg-accent-amber to-accent-amber/80" },
   "Past President": { title: "dashboard.past_president", icon: Award, badge: "bg-accent-amber to-accent-amber/80" },
+  "Past President Immédiat": { title: "dashboard.ppi", icon: Star, badge: "bg-accent-emerald to-accent-emerald/80" },
   PPI: { title: "dashboard.ppi", icon: Star, badge: "bg-accent-emerald to-accent-emerald/80" },
   Sénateur: { title: "dashboard.senateur", icon: Shield, badge: "bg-accent-cyan to-accent-cyan/80" },
 };

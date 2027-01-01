@@ -87,8 +87,17 @@ const RegisterPage = () => {
         else if (age > 40) errs.dateNaissance = gt("register.validation_age_max");
       }
     }
-    if (form.urlFacebook && form.urlFacebook.startsWith("http")) {
-      try { new URL(form.urlFacebook); } catch { errs.urlFacebook = gt("register.validation_facebook"); }
+    const facebookUrl = form.urlFacebook.trim();
+    if (!facebookUrl) errs.urlFacebook = req;
+    else {
+      try {
+        const parsedFacebookUrl = new URL(facebookUrl);
+        if (!["http:", "https:"].includes(parsedFacebookUrl.protocol)) {
+          errs.urlFacebook = gt("register.validation_facebook");
+        }
+      } catch {
+        errs.urlFacebook = gt("register.validation_facebook");
+      }
     }
     if (!form.password) errs.password = req;
     else if (form.password.length < 6) errs.password = gt("register.validation_mdp_longueur");
@@ -242,8 +251,10 @@ const RegisterPage = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <Label className="text-white/90">{gt("register.facebook")}</Label>
-                  <Input name="urlFacebook" type="url" className={"text-white " + inputCls("urlFacebook")} value={form.urlFacebook} onChange={handleChange} placeholder={gt("register.facebook_placeholder")} />
+                  <Label className="text-white/90">
+                    {gt("register.facebook")} <span aria-hidden="true">*</span>
+                  </Label>
+                  <Input name="urlFacebook" type="url" aria-required="true" aria-invalid={Boolean(errors.urlFacebook)} className={"text-white " + inputCls("urlFacebook")} value={form.urlFacebook} onChange={handleChange} placeholder={gt("register.facebook_placeholder")} />
                   {errMsg("urlFacebook")}
                 </div>
                 <div>

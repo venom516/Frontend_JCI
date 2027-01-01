@@ -106,7 +106,7 @@ const Sidebar = () => {
   const dashboardItems = [
     { title: t("nav.membre"), href: "/dashboard/membre", icon: UserCircle, roles: ["Membre"] },
     { title: t("nav.past_president"), href: "/dashboard/past-president", icon: Award, roles: ["PP", "Past President"] },
-    { title: t("nav.ppi"), href: "/dashboard/ppi", icon: Star, roles: ["PPI"] },
+    { title: t("nav.ppi"), href: "/dashboard/ppi", icon: Star, roles: ["Past President Immédiat", "PPI"] },
     { title: t("nav.senateur"), href: "/dashboard/senateur", icon: Shield, roles: ["Sénateur"] },
   ];
 
